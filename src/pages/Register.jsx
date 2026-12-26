@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { supabase } from "../lib/supabase";
 
@@ -9,14 +10,17 @@ export default function Register() {
     age: "",
     dob: "",
     tiktok_url: "",
-    role_preference: "",
+    preferred_role: "",
   });
 
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
 
   function update(e) {
-    setForm({ ...form, [e.target.name]: e.target.value });
+    setForm({
+      ...form,
+      [e.target.name]: e.target.value,
+    });
   }
 
   async function submit(e) {
@@ -29,15 +33,19 @@ export default function Register() {
       .insert([{
         ...form,
         age: Number(form.age),
+        preferred_role: form.preferred_role || null,
         status: "pending",
       }]);
 
     setLoading(false);
 
     if (error) {
-      setMessage(error.message);
+      setMessage("Registration failed: " + error.message);
     } else {
-      setMessage("Application submitted successfully! Please wait for admin approval.");
+      setMessage(
+        "Application submitted successfully! Please wait for admin approval."
+      );
+
       setForm({
         full_name: "",
         nickname: "",
@@ -45,63 +53,95 @@ export default function Register() {
         age: "",
         dob: "",
         tiktok_url: "",
-        role_preference: "",
+        preferred_role: "",
       });
     }
   }
 
   return (
-    <main style={{ maxWidth: 550, margin: "auto", padding: 20 }}>
+    <main style={{
+      maxWidth: "550px",
+      margin: "auto",
+      padding: "25px 20px",
+      color: "#70458c",
+    }}>
       <h1>TEAM UNSOLVED Registration</h1>
-      <p>Fill in your details to apply for membership.</p>
+      <p>Apply to become a TEAM UNSOLVED member.</p>
 
       <form onSubmit={submit}>
         {[
-          ["full_name", "Full Name"],
-          ["nickname", "Nickname"],
-          ["tiktok_username", "TikTok Username"],
-          ["age", "Age"],
-          ["dob", "Date of Birth"],
-          ["tiktok_url", "TikTok Profile URL"],
-        ].map(([name, label]) => (
-          <label key={name} style={{ display: "block", marginBottom: 14 }}>
+          ["full_name", "Full Name", "text"],
+          ["nickname", "Nickname", "text"],
+          ["tiktok_username", "TikTok Username", "text"],
+          ["age", "Age", "number"],
+          ["dob", "Date of Birth", "date"],
+          ["tiktok_url", "TikTok Profile URL", "url"],
+        ].map(([name, label, type]) => (
+          <label
+            key={name}
+            style={{
+              display: "block",
+              marginBottom: "15px",
+            }}
+          >
             {label}
+
             <input
               name={name}
-              type={name === "dob" ? "date" : name === "age" ? "number" : "text"}
+              type={type}
               value={form[name]}
               onChange={update}
               required
-              style={{ display: "block", width: "100%", padding: 12, marginTop: 5 }}
+              min={type === "number" ? 5 : undefined}
+              max={type === "number" ? 120 : undefined}
+              style={{
+                display: "block",
+                width: "100%",
+                padding: "12px",
+                marginTop: "6px",
+              }}
             />
           </label>
         ))}
 
-        <label>
+        <label style={{ display: "block" }}>
           Role Preference (Optional)
+
           <select
-            name="role_preference"
-            value={form.role_preference}
+            name="preferred_role"
+            value={form.preferred_role}
             onChange={update}
-            style={{ display: "block", width: "100%", padding: 12, marginTop: 5 }}
+            style={{
+              display: "block",
+              width: "100%",
+              padding: "12px",
+              marginTop: "6px",
+            }}
           >
             <option value="">No preference</option>
-            <option value="Member">Member</option>
-            <option value="Editor">Editor</option>
-            <option value="Designer">Designer</option>
+            <option value="leader">Leader</option>
+            <option value="member">Member</option>
           </select>
         </label>
 
         <button
           type="submit"
           disabled={loading}
-          style={{ marginTop: 20, padding: 12, width: "100%" }}
+          style={{
+            marginTop: "20px",
+            width: "100%",
+            padding: "14px",
+          }}
         >
           {loading ? "Submitting..." : "Submit Application"}
         </button>
       </form>
 
-      {message && <p>{message}</p>}
+      {message && (
+        <p style={{ marginTop: "18px" }}>
+          {message}
+        </p>
+      )}
     </main>
   );
 }
