@@ -1,0 +1,28 @@
+import { BrowserRouter, Routes, Route } from "react-router-dom";
+
+import BackgroundVideo from "./components/BackgroundVideo";
+import Navbar from "./components/Navbar";
+import Footer from "./components/Footer";
+import Watermark from "./components/Watermark";
+
+import Home from "./pages/Home";
+import Register from "./pages/Register";
+import Admin from "./pages/Admin";
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <BackgroundVideo />
+      <Navbar />
+
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/register" element={<Register />} />
+        <Route path="/admin" element={<Admin />} />
+      </Routes>
+
+      <Footer />
+      <Watermark />
+    </BrowserRouter>
+  );
+}
