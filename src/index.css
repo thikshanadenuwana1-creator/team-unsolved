@@ -1,3 +1,4 @@
+
 * {
   margin: 0;
   padding: 0;
@@ -11,47 +12,159 @@ html {
 body {
   min-width: 320px;
   min-height: 100vh;
-  font-family: Arial, sans-serif;
-  background: #faf7ff;
+  font-family: "Manrope", "Noto Sans Sinhala", sans-serif;
   color: #68417f;
+  background: linear-gradient(135deg, #fffaff, #f1e8ff, #ffffff);
 }
 
-button,
-input,
-select {
+button, input, select {
   font: inherit;
 }
 
 button {
   cursor: pointer;
   border: none;
-  border-radius: 10px;
-  padding: 12px 20px;
-  background: #a66bc5;
+  border-radius: 12px;
+  padding: 12px 22px;
+  background: linear-gradient(135deg, #bd8cdb, #9360b5);
   color: white;
+  font-weight: 700;
   transition: 0.3s ease;
+  box-shadow: 0 5px 15px rgba(147, 96, 181, 0.15);
 }
 
 button:hover {
-  background: #8750a8;
-  transform: translateY(-2px);
-}
-
-input,
-select {
-  border: 1px solid #d9c3e9;
-  border-radius: 8px;
-  outline: none;
-}
-
-input:focus,
-select:focus {
-  border-color: #a66bc5;
-  box-shadow: 0 0 0 3px #eadcf5;
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px rgba(147, 96, 181, 0.25);
 }
 
 a {
+  color: #9059b1;
   text-decoration: none;
+}
+
+.home-page {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 1000px;
+  margin: auto;
+  padding: 35px 18px;
+}
+
+.hero {
+  text-align: center;
+  padding: 45px 15px;
+  border-radius: 28px;
+  background: rgba(255, 255, 255, 0.75);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 12px 40px rgba(150, 110, 180, 0.12);
+  animation: fadeUp 0.8s ease;
+}
+
+.team-emblem {
+  display: block;
+  width: 140px;
+  height: 140px;
+  object-fit: contain;
+  margin: 0 auto 18px;
+}
+
+.team-wordmark {
+  display: block;
+  width: 100%;
+  max-width: 350px;
+  max-height: 150px;
+  object-fit: contain;
+  margin: 15px auto;
+}
+
+.hero h1 {
+  font-size: clamp(28px, 6vw, 48px);
+  color: #9662b5;
+  margin: 15px 0;
+  font-weight: 800;
+}
+
+.slogan {
+  font-size: 16px;
+  margin: 15px auto;
+  line-height: 1.8;
+}
+
+.join-button {
+  display: inline-block;
+  margin-top: 25px;
+  padding: 14px 28px;
+  border-radius: 30px;
+  background: linear-gradient(135deg, #c49ae0, #9460b5);
+  color: white;
+  font-weight: 800;
+  transition: 0.3s;
+}
+
+.join-button:hover {
+  transform: scale(1.05);
+}
+
+.home-section {
+  margin-top: 25px;
+  padding: 28px 20px;
+  text-align: center;
+  border: 1px solid rgba(190, 150, 215, 0.3);
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.82);
+  box-shadow: 0 8px 25px rgba(150, 110, 180, 0.08);
+  animation: fadeUp 0.7s ease;
+}
+
+.home-section h2 {
+  color: #9360b5;
+  margin-bottom: 18px;
+  letter-spacing: 2px;
+}
+
+.rules-list {
+  margin-top: 20px;
+  line-height: 2.2;
+}
+
+.rules-list p {
+  padding: 8px;
+  border-bottom: 1px solid #f0e5f7;
+}
+
+.bio-text {
+  font-weight: 800;
+  font-size: 19px;
+  margin: 18px 0;
+}
+
+.inshot-content {
+  margin-top: 20px;
+  line-height: 2;
+}
+
+.inshot-content a {
+  display: inline-block;
+  margin-top: 12px;
+  padding: 12px 20px;
+  background: #9560b5;
+  color: white;
+  border-radius: 12px;
+}
+
+input, select {
+  border: 1px solid #ddc9eb;
+  border-radius: 10px;
+  outline: none;
+  background: white;
+  color: #68417f;
+}
+
+input:focus, select:focus {
+  border-color: #a66bc5;
+  box-shadow: 0 0 0 3px #eadcf5;
 }
 
 main {
@@ -59,12 +172,36 @@ main {
   z-index: 1;
 }
 
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 @media (max-width: 600px) {
-  main {
-    padding: 20px 14px;
+  .home-page {
+    padding: 20px 12px;
   }
 
-  h1 {
-    font-size: 26px;
+  .hero {
+    padding: 30px 12px;
+  }
+
+  .team-emblem {
+    width: 115px;
+    height: 115px;
+  }
+
+  .home-section {
+    padding: 22px 14px;
+  }
+
+  .slogan {
+    font-size: 14px;
   }
 }
