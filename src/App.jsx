@@ -1,3 +1,4 @@
+
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
 import BackgroundVideo from "./components/BackgroundVideo";
@@ -8,6 +9,7 @@ import Watermark from "./components/Watermark";
 import Home from "./pages/Home";
 import Register from "./pages/Register";
 import Admin from "./pages/Admin";
+import Login from "./pages/Login";
 
 export default function App() {
   return (
@@ -18,6 +20,7 @@ export default function App() {
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/register" element={<Register />} />
+        <Route path="/login" element={<Login />} />
         <Route path="/admin" element={<Admin />} />
       </Routes>
 
@@ -26,3 +29,4 @@ export default function App() {
     </BrowserRouter>
   );
 }
+
