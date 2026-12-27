@@ -15,17 +15,20 @@ export default function App() {
   return (
     <BrowserRouter>
       <BackgroundVideo />
-      <Navbar />
 
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/register" element={<Register />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/admin" element={<Admin />} />
-      </Routes>
+      <div style={{ position: "relative", zIndex: 1 }}>
+        <Navbar />
 
-      <Footer />
-      <Watermark />
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/register" element={<Register />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/admin" element={<Admin />} />
+        </Routes>
+
+        <Footer />
+        <Watermark />
+      </div>
     </BrowserRouter>
   );
 }
