@@ -4,11 +4,14 @@ import { supabase } from "../lib/supabase";
 
 export default function Admin() {
   const [applications, setApplications] = useState([]);
+  const [profiles, setProfiles] = useState([]);
   const [message, setMessage] = useState("Loading...");
   const [loading, setLoading] = useState(true);
   const [updatingId, setUpdatingId] = useState(null);
+  const [selectedFiles, setSelectedFiles] = useState({});
+  const [notes, setNotes] = useState({});
 
-  async function loadApplications() {
+  async function loadDashboard() {
     setLoading(true);
     setMessage("");
 
@@ -20,6 +23,7 @@ export default function Admin() {
     if (userError || !user) {
       setMessage("Please log in first.");
       setApplications([]);
+      setProfiles([]);
       setLoading(false);
       return;
     }
@@ -33,26 +37,44 @@ export default function Admin() {
     if (adminError || !admin || admin.active !== true) {
       setMessage("Access denied. Admin permission required.");
       setApplications([]);
+      setProfiles([]);
       setLoading(false);
       return;
     }
 
-    const { data, error } = await supabase
+    const { data: apps, error: appsError } = await supabase
       .from("applications")
       .select("*")
       .order("created_at", { ascending: false });
 
-    if (error) {
-      setMessage("Could not load applications: " + error.message);
+    if (appsError) {
+      setMessage("Could not load applications: " + appsError.message);
+      setLoading(false);
+      return;
+    }
+
+    const { data: profileData, error: profileError } = await supabase
+      .from("profiles")
+      .select("*");
+
+    setApplications(apps || []);
+
+    if (profileError) {
+      setProfiles([]);
+      setMessage(
+        "Applications loaded, but profiles could not load: " +
+          profileError.message
+      );
     } else {
-      setApplications(data || []);
+      setProfiles(profileData || []);
+      setMessage("");
     }
 
     setLoading(false);
   }
 
   useEffect(() => {
-    loadApplications();
+    loadDashboard();
   }, []);
 
   async function updateApplication(id, updates) {
@@ -66,9 +88,170 @@ export default function Admin() {
 
     if (error) {
       setMessage("Update failed: " + error.message);
+      setUpdatingId(null);
+      return;
+    }
+
+    const existingProfile = profiles.find(
+      (profile) => profile.application_id === id
+    );
+
+    if (existingProfile && updates.final_role) {
+      const { error: profileError } = await supabase
+        .from("profiles")
+        .update({ role: updates.final_role })
+        .eq("application_id", id);
+
+      if (profileError) {
+        setMessage(
+          "Application updated, but profile role update failed: " +
+            profileError.message
+        );
+      }
+    }
+
+    if (
+      existingProfile &&
+      updates.status === "rejected"
+    ) {
+      const { error: unpublishError } = await supabase
+        .from("profiles")
+        .update({ published: false })
+        .eq("application_id", id);
+
+      if (unpublishError) {
+        setMessage(
+          "Application rejected, but profile could not be unpublished: " +
+            unpublishError.message
+        );
+      }
+    }
+
+    await loadDashboard();
+
+    if (!existingProfile || !updates.final_role) {
+      if (!message) {
+        setMessage("Application updated successfully!");
+      }
+    }
+
+    setUpdatingId(null);
+  }
+
+  async function saveProfile(app) {
+    setUpdatingId(app.id);
+    setMessage("");
+
+    const existingProfile = profiles.find(
+      (profile) => profile.application_id === app.id
+    );
+
+    const selectedFile = selectedFiles[app.id];
+    let logoUrl = existingProfile?.logo_url || null;
+
+    if (selectedFile) {
+      if (!selectedFile.type.startsWith("image/")) {
+        setMessage("Please select an image file.");
+        setUpdatingId(null);
+        return;
+      }
+
+      if (selectedFile.size > 5 * 1024 * 1024) {
+        setMessage("Logo must be smaller than 5 MB.");
+        setUpdatingId(null);
+        return;
+      }
+
+      const safeFileName = selectedFile.name.replace(
+        /[^a-zA-Z0-9._-]/g,
+        "_"
+      );
+
+      const filePath =
+        `application-${app.id}/${Date.now()}-${safeFileName}`;
+
+      const { error: uploadError } = await supabase.storage
+        .from("logos")
+        .upload(filePath, selectedFile, {
+          upsert: true,
+          contentType: selectedFile.type,
+        });
+
+      if (uploadError) {
+        setMessage("Logo upload failed: " + uploadError.message);
+        setUpdatingId(null);
+        return;
+      }
+
+      const { data: publicData } = supabase.storage
+        .from("logos")
+        .getPublicUrl(filePath);
+
+      logoUrl = publicData.publicUrl;
+    }
+
+    const profileData = {
+      display_name: app.nickname || app.full_name,
+      role: app.final_role,
+      logo_url: logoUrl,
+      public_note:
+        notes[app.id] ?? existingProfile?.public_note ?? "",
+      published: existingProfile?.published ?? false,
+    };
+
+    let result;
+
+    if (existingProfile) {
+      result = await supabase
+        .from("profiles")
+        .update(profileData)
+        .eq("application_id", app.id);
     } else {
-      setMessage("Application updated successfully!");
-      await loadApplications();
+      result = await supabase
+        .from("profiles")
+        .insert([
+          {
+            application_id: app.id,
+            ...profileData,
+          },
+        ]);
+    }
+
+    if (result.error) {
+      setMessage("Profile save failed: " + result.error.message);
+    } else {
+      setMessage("Profile saved successfully!");
+
+      setSelectedFiles((previous) => ({
+        ...previous,
+        [app.id]: null,
+      }));
+
+      await loadDashboard();
+    }
+
+    setUpdatingId(null);
+  }
+
+  async function togglePublish(profile) {
+    setUpdatingId(profile.application_id);
+    setMessage("");
+
+    const { error } = await supabase
+      .from("profiles")
+      .update({ published: !profile.published })
+      .eq("application_id", profile.application_id);
+
+    if (error) {
+      setMessage("Publish update failed: " + error.message);
+    } else {
+      setMessage(
+        profile.published
+          ? "Profile unpublished."
+          : "Profile published successfully!"
+      );
+
+      await loadDashboard();
     }
 
     setUpdatingId(null);
@@ -85,106 +268,240 @@ export default function Admin() {
     >
       <h1>TEAM UNSOLVED Admin Dashboard</h1>
 
-      <button onClick={loadApplications} disabled={loading}>
-        {loading ? "Loading..." : "Refresh Applications"}
+      <button onClick={loadDashboard} disabled={loading}>
+        {loading ? "Loading..." : "Refresh Dashboard"}
       </button>
 
-      {message && <p style={{ marginTop: 15 }}>{message}</p>}
-
-      {!loading && applications.length === 0 && !message.includes("Access denied") && (
-        <p style={{ marginTop: 20 }}>No applications found.</p>
+      {message && (
+        <p style={{ marginTop: 15, overflowWrap: "anywhere" }}>
+          {message}
+        </p>
       )}
 
-      {applications.map((app) => (
-        <article
-          key={app.id}
-          style={{
-            padding: 18,
-            marginTop: 18,
-            border: "1px solid #dec8ee",
-            borderRadius: 14,
-            background: "rgba(255,255,255,0.95)",
-          }}
-        >
-          <h3>{app.full_name}</h3>
+      <h2 style={{ marginTop: 25 }}>Applications</h2>
 
-          <p>Nickname: {app.nickname}</p>
-          <p>TikTok Username: {app.tiktok_username}</p>
-          <p>Age: {app.age}</p>
-          <p>Date of Birth: {app.dob}</p>
-          <p>TikTok URL: {app.tiktok_url}</p>
-          <p>Preferred Role: {app.preferred_role || "No preference"}</p>
-          <p>Status: {app.status}</p>
-          <p>Final Role: {app.final_role || "Not assigned"}</p>
+      {!loading && applications.length === 0 && (
+        <p style={{ marginTop: 15 }}>No applications found.</p>
+      )}
 
-          {app.status === "pending" && (
-            <>
-              <button
-                disabled={updatingId === app.id}
-                onClick={() =>
-                  updateApplication(app.id, {
-                    status: "accepted",
-                    final_role: "member",
-                  })
-                }
+      {applications.map((app) => {
+        const profile = profiles.find(
+          (item) => item.application_id === app.id
+        );
+
+        return (
+          <article
+            key={app.id}
+            style={{
+              padding: 18,
+              marginTop: 18,
+              border: "1px solid #dec8ee",
+              borderRadius: 14,
+              background: "rgba(255,255,255,0.95)",
+            }}
+          >
+            <h3>{app.full_name}</h3>
+
+            <p>Nickname: {app.nickname}</p>
+            <p>TikTok Username: {app.tiktok_username}</p>
+            <p>Age: {app.age}</p>
+            <p>Date of Birth: {app.dob}</p>
+
+            <p>
+              TikTok URL:{" "}
+              <a
+                href={app.tiktok_url}
+                target="_blank"
+                rel="noreferrer"
               >
-                Accept as Member
-              </button>
+                Open Profile
+              </a>
+            </p>
 
-              <button
-                disabled={updatingId === app.id}
-                style={{ marginLeft: 8 }}
-                onClick={() =>
-                  updateApplication(app.id, {
-                    status: "accepted",
-                    final_role: "leader",
-                  })
-                }
-              >
-                Accept as Leader
-              </button>
+            <p>Preferred Role: {app.preferred_role || "No preference"}</p>
+            <p>Status: {app.status}</p>
+            <p>Final Role: {app.final_role || "Not assigned"}</p>
 
-              <button
-                disabled={updatingId === app.id}
+            {app.status === "pending" && (
+              <div
                 style={{
-                  marginLeft: 8,
-                  background: "#c65b75",
+                  display: "flex",
+                  flexWrap: "wrap",
+                  gap: 8,
+                  marginTop: 12,
                 }}
-                onClick={() =>
-                  updateApplication(app.id, {
-                    status: "rejected",
-                    final_role: null,
-                  })
-                }
               >
-                Reject
-              </button>
-            </>
-          )}
-
-          {app.status === "accepted" && (
-            <div style={{ marginTop: 15 }}>
-              <label>
-                Change Role:{" "}
-                <select
-                  value={app.final_role || "member"}
+                <button
                   disabled={updatingId === app.id}
-                  onChange={(e) =>
+                  onClick={() =>
                     updateApplication(app.id, {
-                      final_role: e.target.value,
+                      status: "accepted",
+                      final_role: "member",
                     })
                   }
-                  style={{ padding: 10 }}
                 >
-                  <option value="member">Member</option>
-                  <option value="leader">Leader</option>
-                </select>
-              </label>
-            </div>
-          )}
-        </article>
-      ))}
+                  Accept as Member
+                </button>
+
+                <button
+                  disabled={updatingId === app.id}
+                  onClick={() =>
+                    updateApplication(app.id, {
+                      status: "accepted",
+                      final_role: "leader",
+                    })
+                  }
+                >
+                  Accept as Leader
+                </button>
+
+                <button
+                  disabled={updatingId === app.id}
+                  style={{ background: "#c65b75" }}
+                  onClick={() =>
+                    updateApplication(app.id, {
+                      status: "rejected",
+                      final_role: null,
+                    })
+                  }
+                >
+                  Reject
+                </button>
+              </div>
+            )}
+
+            {app.status === "accepted" && (
+              <div style={{ marginTop: 15 }}>
+                <label>
+                  Change Role:{" "}
+                  <select
+                    value={app.final_role || "member"}
+                    disabled={updatingId === app.id}
+                    onChange={(e) =>
+                      updateApplication(app.id, {
+                        final_role: e.target.value,
+                      })
+                    }
+                    style={{ padding: 10 }}
+                  >
+                    <option value="member">Member</option>
+                    <option value="leader">Leader</option>
+                  </select>
+                </label>
+
+                <hr
+                  style={{
+                    margin: "20px 0",
+                    borderColor: "#eadcf5",
+                  }}
+                />
+
+                <h3>
+                  {profile
+                    ? "Update Member Profile"
+                    : "Create Member Profile"}
+                </h3>
+
+                {profile?.logo_url && (
+                  <img
+                    src={profile.logo_url}
+                    alt="Member logo"
+                    style={{
+                      width: 100,
+                      height: 100,
+                      objectFit: "contain",
+                      display: "block",
+                      margin: "12px 0",
+                    }}
+                  />
+                )}
+
+                <label style={{ display: "block", marginTop: 12 }}>
+                  Upload Member Logo
+
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={(e) =>
+                      setSelectedFiles((previous) => ({
+                        ...previous,
+                        [app.id]: e.target.files?.[0] || null,
+                      }))
+                    }
+                    style={{
+                      display: "block",
+                      width: "100%",
+                      padding: 10,
+                      marginTop: 6,
+                    }}
+                  />
+                </label>
+
+                <label style={{ display: "block", marginTop: 12 }}>
+                  Public Note (Optional)
+
+                  <input
+                    type="text"
+                    value={
+                      notes[app.id] ??
+                      profile?.public_note ??
+                      ""
+                    }
+                    onChange={(e) =>
+                      setNotes((previous) => ({
+                        ...previous,
+                        [app.id]: e.target.value,
+                      }))
+                    }
+                    placeholder="Write a short member description"
+                    style={{
+                      display: "block",
+                      width: "100%",
+                      padding: 12,
+                      marginTop: 6,
+                    }}
+                  />
+                </label>
+
+                <button
+                  disabled={updatingId === app.id}
+                  onClick={() => saveProfile(app)}
+                  style={{ marginTop: 15 }}
+                >
+                  {updatingId === app.id
+                    ? "Saving..."
+                    : "Save Profile"}
+                </button>
+
+                {profile && (
+                  <div style={{ marginTop: 12 }}>
+                    <p>
+                      Website Status:{" "}
+                      {profile.published
+                        ? "Published"
+                        : "Not Published"}
+                    </p>
+
+                    <button
+                      disabled={updatingId === app.id}
+                      onClick={() => togglePublish(profile)}
+                      style={{
+                        background: profile.published
+                          ? "#c65b75"
+                          : "#7caa78",
+                      }}
+                    >
+                      {profile.published
+                        ? "Unpublish Profile"
+                        : "Publish Profile"}
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
+          </article>
+        );
+      })}
     </main>
   );
 }
-
