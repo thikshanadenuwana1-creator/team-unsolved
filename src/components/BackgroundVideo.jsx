@@ -8,7 +8,7 @@ export default function BackgroundVideo() {
         width: "100%",
         height: "100%",
         overflow: "hidden",
-        zIndex: -1,
+        zIndex: 0,
         pointerEvents: "none",
       }}
     >
@@ -25,7 +25,7 @@ export default function BackgroundVideo() {
         }}
       >
         <source
-          src="https://qu.ax/cO9vq"
+          src="https://qu.ax/cO9vq.mp4"
           type="video/mp4"
         />
       </video>
@@ -34,9 +34,11 @@ export default function BackgroundVideo() {
         style={{
           position: "absolute",
           inset: 0,
-          background: "rgba(255,255,255,0.55)",
+          background:
+            "linear-gradient(135deg, rgba(210,235,255,0.48), rgba(225,215,255,0.48), rgba(235,245,255,0.48))",
         }}
       />
     </div>
   );
 }
+
