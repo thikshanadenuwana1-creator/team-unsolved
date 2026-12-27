@@ -9,18 +9,20 @@ export default function Home() {
   const [copied, setCopied] = useState(false);
 
   const [profiles, setProfiles] = useState([]);
-  const [profileMessage, setProfileMessage] = useState("Loading team profiles...");
+  const [profileMessage, setProfileMessage] = useState(
+    "Loading team profiles..."
+  );
 
   const [adminName, setAdminName] = useState("");
   const [logoName, setLogoName] = useState("");
 
   const rules = [
-    "Disrespect Prohibited",
-    "Use Official TEAM UNSOLVED Logo and Name",
-    "No Bot Use",
-    "Join Main Group",
-    "Keep a Calm Vibe",
-    "Treat Each Other Like Siblings",
+    "🩸 Team එකේ කෙනෙක්ට හෝ වෙනත් Team එකකට Diss කරන්න බෑ !❌",
+    "💋 Team එකේ Logo එකයි Name එකයි දාගන්න ඕනි අනිවාරෙන් !",
+    "🩸 Bot Use බෑ ❌",
+    "❤️‍🩹 Main Group එකේ නැති අය Add වෙන්න",
+    "❤️‍🩹 ONLY CALM VIBE !",
+    "💋 යාළුවෝ වගේ නෙවෙයි, සහෝදරවරු වගේ ඉන්න ආතල් එකේ වැඩක් දාගෙන..😸💗",
   ];
 
   const bio = "𝐓𝐄𝐀𝐌 𝐔𝐍𝐒𝐎𝐋𝐕𝐄𝐃 🤍!";
@@ -39,6 +41,7 @@ export default function Home() {
       }
 
       setProfiles(data || []);
+
       setProfileMessage(
         data && data.length > 0
           ? ""
@@ -53,6 +56,7 @@ export default function Home() {
     try {
       await navigator.clipboard.writeText(bio);
       setCopied(true);
+
       setTimeout(() => setCopied(false), 2500);
     } catch {
       setCopied(false);
@@ -76,8 +80,7 @@ Thank you!`;
   function openWhatsApp(number) {
     if (!canRequestLogo) return;
 
-    const url =
-      `https://wa.me/${number}?text=${encodeURIComponent(logoMessage)}`;
+    const url = `https://wa.me/${number}?text=${encodeURIComponent(logoMessage)}`;
 
     window.open(url, "_blank");
   }
@@ -85,8 +88,9 @@ Thank you!`;
   return (
     <main className="home-page">
 
-      {/* HERO */}
+      {/* HERO SECTION */}
       <section className="hero">
+
         <img
           src="https://qu.ax/EFjAc"
           alt="TEAM UNSOLVED Emblem"
@@ -111,10 +115,12 @@ Thank you!`;
         <Link to="/register" className="join-button">
           JOIN TEAM UNSOLVED
         </Link>
+
       </section>
 
-      {/* RULES */}
+      {/* TEAM RULES */}
       <section className="home-section">
+
         <h2>TEAM RULES</h2>
 
         <button onClick={() => setShowRules(!showRules)}>
@@ -123,17 +129,31 @@ Thank you!`;
 
         {showRules && (
           <div className="rules-list">
+
+            <h3>Team Unsolved 🤍! 🗣️!</h3>
+
             {rules.map((rule, index) => (
               <p key={index}>
-                {index + 1}. {rule}
+                {rule}
               </p>
             ))}
+
+            <h3 style={{ marginTop: 20 }}>
+              WELCOME
+            </h3>
+
+            <h3>TEAM UNSOLVED 🤍!</h3>
+
+            <p>[___________]</p>
+
           </div>
         )}
+
       </section>
 
       {/* TIKTOK BIO */}
       <section className="home-section">
+
         <h2>TIKTOK BIO</h2>
 
         <p className="bio-text">{bio}</p>
@@ -141,10 +161,12 @@ Thank you!`;
         <button onClick={copyBio}>
           {copied ? "Copied Successfully!" : "Copy TikTok Bio"}
         </button>
+
       </section>
 
-      {/* INSHOT */}
+      {/* INSHOT DOWNLOAD */}
       <section className="home-section">
+
         <h2>INSHOT MOD</h2>
 
         <button onClick={() => setShowInshot(!showInshot)}>
@@ -153,6 +175,7 @@ Thank you!`;
 
         {showInshot && (
           <div className="inshot-content">
+
             <p>Download TEAM UNSOLVED recommended InShot MOD.</p>
 
             <a
@@ -162,12 +185,15 @@ Thank you!`;
             >
               Open InShot MOD Download
             </a>
+
           </div>
         )}
+
       </section>
 
       {/* LOGO REQUEST */}
       <section className="home-section">
+
         <h2>REQUEST YOUR TEAM LOGO</h2>
 
         <p>
@@ -212,7 +238,6 @@ Thank you!`;
           style={{
             margin: 6,
             opacity: canRequestLogo ? 1 : 0.45,
-            cursor: canRequestLogo ? "pointer" : "not-allowed",
           }}
         >
           WhatsApp Admin 1
@@ -224,7 +249,6 @@ Thank you!`;
           style={{
             margin: 6,
             opacity: canRequestLogo ? 1 : 0.45,
-            cursor: canRequestLogo ? "pointer" : "not-allowed",
           }}
         >
           WhatsApp Admin 2
@@ -233,10 +257,12 @@ Thank you!`;
         <p style={{ marginTop: 15, fontSize: 13 }}>
           Your logo will be created by a TEAM UNSOLVED Logo Admin.
         </p>
+
       </section>
 
       {/* OUR TEAM */}
       <section className="home-section">
+
         <h2>OUR TEAM</h2>
 
         {profileMessage && <p>{profileMessage}</p>}
@@ -249,7 +275,9 @@ Thank you!`;
             marginTop: 20,
           }}
         >
+
           {profiles.map((profile, index) => (
+
             <article
               key={`${profile.display_name}-${index}`}
               style={{
@@ -260,6 +288,7 @@ Thank you!`;
                 textAlign: "center",
               }}
             >
+
               {profile.logo_url && (
                 <img
                   src={profile.logo_url}
@@ -276,7 +305,9 @@ Thank you!`;
               <h3>{profile.display_name}</h3>
 
               <p style={{ marginTop: 8, fontWeight: "bold" }}>
-                {profile.role === "leader" ? "TEAM LEADER" : "TEAM MEMBER"}
+                {profile.role === "leader"
+                  ? "TEAM LEADER"
+                  : "TEAM MEMBER"}
               </p>
 
               {profile.public_note && (
@@ -284,12 +315,15 @@ Thank you!`;
                   {profile.public_note}
                 </p>
               )}
+
             </article>
+
           ))}
+
         </div>
+
       </section>
 
     </main>
   );
 }
-
