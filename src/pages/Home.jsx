@@ -7,8 +7,12 @@ export default function Home() {
   const [showRules, setShowRules] = useState(false);
   const [showInshot, setShowInshot] = useState(false);
   const [copied, setCopied] = useState(false);
+
   const [profiles, setProfiles] = useState([]);
   const [profileMessage, setProfileMessage] = useState("Loading team profiles...");
+
+  const [adminName, setAdminName] = useState("");
+  const [logoName, setLogoName] = useState("");
 
   const rules = [
     "Disrespect Prohibited",
@@ -56,8 +60,32 @@ export default function Home() {
     }
   }
 
+  const canRequestLogo =
+    adminName.trim().length > 0 &&
+    logoName.trim().length > 0;
+
+  const logoMessage = `Hello TEAM UNSOLVED Logo Admin,
+
+Admin Name: ${adminName.trim()}
+Logo Name: ${logoName.trim()}
+
+Please create my TEAM UNSOLVED logo.
+
+Thank you!`;
+
+  function openWhatsApp(number) {
+    if (!canRequestLogo) return;
+
+    const url =
+      `https://wa.me/${number}?text=${encodeURIComponent(logoMessage)}`;
+
+    window.open(url, "_blank");
+  }
+
   return (
     <main className="home-page">
+
+      {/* HERO */}
       <section className="hero">
         <img
           src="https://qu.ax/EFjAc"
@@ -85,6 +113,7 @@ export default function Home() {
         </Link>
       </section>
 
+      {/* RULES */}
       <section className="home-section">
         <h2>TEAM RULES</h2>
 
@@ -103,6 +132,7 @@ export default function Home() {
         )}
       </section>
 
+      {/* TIKTOK BIO */}
       <section className="home-section">
         <h2>TIKTOK BIO</h2>
 
@@ -113,6 +143,7 @@ export default function Home() {
         </button>
       </section>
 
+      {/* INSHOT */}
       <section className="home-section">
         <h2>INSHOT MOD</h2>
 
@@ -135,6 +166,76 @@ export default function Home() {
         )}
       </section>
 
+      {/* LOGO REQUEST */}
+      <section className="home-section">
+        <h2>REQUEST YOUR TEAM LOGO</h2>
+
+        <p>
+          Enter your details to request your official TEAM UNSOLVED logo.
+        </p>
+
+        <input
+          type="text"
+          placeholder="Admin Name"
+          value={adminName}
+          onChange={(e) => setAdminName(e.target.value)}
+          style={{
+            display: "block",
+            width: "100%",
+            maxWidth: 400,
+            padding: 13,
+            margin: "18px auto",
+          }}
+        />
+
+        <input
+          type="text"
+          placeholder="Logo Name"
+          value={logoName}
+          onChange={(e) => setLogoName(e.target.value)}
+          style={{
+            display: "block",
+            width: "100%",
+            maxWidth: 400,
+            padding: 13,
+            margin: "18px auto",
+          }}
+        />
+
+        <p style={{ marginBottom: 15 }}>
+          Choose a WhatsApp Logo Admin:
+        </p>
+
+        <button
+          disabled={!canRequestLogo}
+          onClick={() => openWhatsApp("94763268455")}
+          style={{
+            margin: 6,
+            opacity: canRequestLogo ? 1 : 0.45,
+            cursor: canRequestLogo ? "pointer" : "not-allowed",
+          }}
+        >
+          WhatsApp Admin 1
+        </button>
+
+        <button
+          disabled={!canRequestLogo}
+          onClick={() => openWhatsApp("94701344952")}
+          style={{
+            margin: 6,
+            opacity: canRequestLogo ? 1 : 0.45,
+            cursor: canRequestLogo ? "pointer" : "not-allowed",
+          }}
+        >
+          WhatsApp Admin 2
+        </button>
+
+        <p style={{ marginTop: 15, fontSize: 13 }}>
+          Your logo will be created by a TEAM UNSOLVED Logo Admin.
+        </p>
+      </section>
+
+      {/* OUR TEAM */}
       <section className="home-section">
         <h2>OUR TEAM</h2>
 
@@ -187,6 +288,8 @@ export default function Home() {
           ))}
         </div>
       </section>
+
     </main>
   );
 }
+
