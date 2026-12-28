@@ -381,7 +381,7 @@ export default function Home() {
           font-style: italic;
           font-size: clamp(1.7rem, 5.8vw, 2.5rem);
           line-height: 1.35;
-          margin: 12px auto 0;
+          margin: -10px auto 0;
           padding: 0;
           color: #f0f8ff;
           background: transparent;
@@ -389,6 +389,8 @@ export default function Home() {
           border-radius: 0;
           text-shadow: 0 0 12px rgba(142, 203, 240, 0.8);
           box-shadow: none;
+          position: relative;
+          z-index: 3;
         }
 
         /* CALM SOFT HEARTFELT */
