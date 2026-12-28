@@ -1,4 +1,3 @@
-
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "../lib/supabase";
@@ -273,17 +272,30 @@ export default function Home() {
           }
         }
 
-        /* TEAM NAME */
-        .home-page .brand-name {
-          display: block;
+        /* TEAM NAME BOX */
+        .home-page .brand-name-box {
+          display: inline-block;
           position: relative;
           z-index: 5;
-          width: min(320px, 78vw);
-          height: auto;
-          max-height: 105px;
-          object-fit: contain;
-          margin: 0 auto 10px;
-          background: transparent;
+          max-width: 95%;
+          box-sizing: border-box;
+          margin: 10px auto;
+          padding: 13px 23px;
+          border-radius: 15px;
+          background: linear-gradient(
+            135deg,
+            rgba(25, 43, 72, 0.98),
+            rgba(38, 58, 91, 0.98)
+          );
+          border: 1px solid rgba(142, 203, 240, 0.35);
+          box-shadow: 0 7px 20px rgba(0, 0, 0, 0.28);
+          color: #eaf4ff;
+          font-size: clamp(1.15rem, 5vw, 1.75rem);
+          font-weight: 900;
+          line-height: 1.4;
+          text-align: center;
+          letter-spacing: 0.2px;
+          text-shadow: 0 0 10px rgba(142, 203, 240, 0.25);
         }
 
         /* MANDALA */
@@ -462,6 +474,10 @@ export default function Home() {
           .home-page .heart-identity .verse {
             padding: 0;
           }
+
+          .home-page .brand-name-box {
+            padding: 11px 16px;
+          }
         }
 
         @media (prefers-reduced-motion: reduce) {
@@ -490,11 +506,9 @@ export default function Home() {
           alt="TEAM UNSOLVED logo"
         />
 
-        <img
-          className="brand-name"
-          src={teamName}
-          alt="TEAM UNSOLVED name"
-        />
+        <div className="brand-name-box">
+          𝗧𝗲𝗮𝗺 𝗨𝗻𝘀𝗼𝗹𝘃𝗲𝗱 🤍!
+        </div>
 
         <p
           style={{
