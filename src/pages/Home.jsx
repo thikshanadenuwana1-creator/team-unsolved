@@ -12,6 +12,7 @@ export default function Home() {
   const [showInshot, setShowInshot] = useState(false);
   const [profiles, setProfiles] = useState([]);
   const [profileMessage, setProfileMessage] = useState("Loading team profiles...");
+  const [activeRole, setActiveRole] = useState("team_leader");
   const [playing, setPlaying] = useState(false);
   const audioRef = useRef({ context: null, master: null, timer: null });
 
@@ -23,6 +24,18 @@ export default function Home() {
     "❤️‍🩹 ONLY CALM VIBE !",
     "💋 යාළුවෝ වගේ නෙවෙයි, සහෝදරවරු වගේ ඉන්න ආතල් එකේ වැඩක් දාගෙන..😸💗",
   ];
+
+  const roleTabs = [
+    { value: "team_leader", label: "TEAM LEADER" },
+    { value: "ac_leader", label: "AC LEADER" },
+    { value: "co_leader", label: "CO LEADER" },
+    { value: "member", label: "MEMBER" },
+  ];
+
+  function normalizeRole(role) {
+    if (role === "leader") return "team_leader";
+    return role;
+  }
 
   useEffect(() => {
     let active = true;
@@ -41,9 +54,21 @@ export default function Home() {
         return;
       }
 
-      setProfiles(data || []);
+      const loadedProfiles = data || [];
+      setProfiles(loadedProfiles);
+
+      const firstAvailableRole = roleTabs.find((tab) =>
+        loadedProfiles.some(
+          (profile) => normalizeRole(profile.role) === tab.value
+        )
+      );
+
+      if (firstAvailableRole) {
+        setActiveRole(firstAvailableRole.value);
+      }
+
       setProfileMessage(
-        data && data.length > 0
+        loadedProfiles.length > 0
           ? ""
           : "No team profiles have been published yet."
       );
@@ -212,6 +237,16 @@ export default function Home() {
       setPlaying(false);
     }
   }
+
+  const availableRoles = roleTabs.filter((tab) =>
+    profiles.some(
+      (profile) => normalizeRole(profile.role) === tab.value
+    )
+  );
+
+  const visibleProfiles = profiles.filter(
+    (profile) => normalizeRole(profile.role) === activeRole
+  );
 
   return (
     <main
@@ -583,68 +618,105 @@ export default function Home() {
 
         {profileMessage && <p>{profileMessage}</p>}
 
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))",
-            gap: 16,
-            marginTop: 18,
-          }}
-        >
-          {profiles.map((profile, index) => (
-            <article
-              key={`${profile.display_name}-${index}`}
+        {availableRoles.length > 0 && (
+          <>
+            <div
               style={{
-                padding: 18,
-                border: "1px solid rgba(125,157,210,0.25)",
-                borderRadius: 18,
-                background:
-                  "linear-gradient(145deg, rgba(29,47,75,0.98), rgba(35,45,76,0.98))",
-                textAlign: "center",
-                boxShadow: "0 7px 18px rgba(0,0,0,0.22)",
+                display: "flex",
+                flexWrap: "wrap",
+                justifyContent: "center",
+                gap: 8,
+                marginTop: 18,
+                marginBottom: 22,
               }}
             >
-              {profile.logo_url && (
-                <img
-                  src={profile.logo_url}
-                  alt={`${profile.display_name} logo`}
+              {availableRoles.map((tab) => (
+                <button
+                  key={tab.value}
+                  type="button"
+                  onClick={() => setActiveRole(tab.value)}
                   style={{
-                    width: 105,
-                    height: 105,
-                    objectFit: "contain",
-                    marginBottom: 10,
+                    border: activeRole === tab.value
+                      ? "1px solid #a8c7f0"
+                      : "1px solid rgba(125,157,210,0.3)",
+                    borderRadius: 25,
+                    padding: "10px 15px",
+                    color: activeRole === tab.value ? "#fff" : "#b9c9e4",
+                    background: activeRole === tab.value
+                      ? "linear-gradient(110deg, #315b91, #655b9b)"
+                      : "rgba(10,20,38,0.65)",
+                    fontSize: 11,
+                    fontWeight: 900,
+                    cursor: "pointer",
                   }}
-                />
-              )}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
 
-              <h3
-                style={{
-                  color: "#dce7f7",
-                  fontWeight: 900,
-                  margin: 0,
-                }}
-              >
-                {profile.display_name}
-              </h3>
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))",
+                gap: 16,
+                marginTop: 18,
+              }}
+            >
+              {visibleProfiles.map((profile, index) => (
+                <article
+                  key={`${profile.display_name}-${index}`}
+                  style={{
+                    padding: 18,
+                    border: "1px solid rgba(125,157,210,0.25)",
+                    borderRadius: 18,
+                    background:
+                      "linear-gradient(145deg, rgba(29,47,75,0.98), rgba(35,45,76,0.98))",
+                    textAlign: "center",
+                    boxShadow: "0 7px 18px rgba(0,0,0,0.22)",
+                  }}
+                >
+                  {profile.logo_url && (
+                    <img
+                      src={profile.logo_url}
+                      alt={`${profile.display_name} logo`}
+                      style={{
+                        width: 105,
+                        height: 105,
+                        objectFit: "contain",
+                        marginBottom: 10,
+                      }}
+                    />
+                  )}
 
-              <p
-                style={{
-                  marginTop: 8,
-                  fontWeight: 900,
-                  color: "#9fb6dc",
-                }}
-              >
-                {profile.role === "leader"
-                  ? "TEAM LEADER"
-                  : "TEAM MEMBER"}
-              </p>
+                  <h3
+                    style={{
+                      color: "#dce7f7",
+                      fontWeight: 900,
+                      margin: 0,
+                    }}
+                  >
+                    {profile.display_name}
+                  </h3>
 
-              {profile.public_note && (
-                <p style={{ marginTop: 10 }}>{profile.public_note}</p>
-              )}
-            </article>
-          ))}
-        </div>
+                  <p
+                    style={{
+                      marginTop: 8,
+                      fontWeight: 900,
+                      color: "#9fb6dc",
+                    }}
+                  >
+                    {roleTabs.find((tab) => tab.value === activeRole)?.label}
+                  </p>
+
+                  {profile.public_note && (
+                    <p style={{ marginTop: 10 }}>{profile.public_note}</p>
+                  )}
+                </article>
+              ))}
+            </div>
+          </>
+        )}
       </section>
 
       {/* TEAM RULES */}
