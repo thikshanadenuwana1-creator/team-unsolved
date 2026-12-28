@@ -315,7 +315,10 @@ export default function Register() {
         }
 
         .register-page .group-link {
-          display: block;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 11px;
           margin-top: 13px;
           padding: 14px;
           border-radius: 12px;
@@ -323,6 +326,13 @@ export default function Register() {
           text-decoration: none;
           font-size: 14px;
           font-weight: 900;
+        }
+
+        .register-page .group-link svg {
+          width: 25px;
+          height: 25px;
+          flex-shrink: 0;
+          display: block;
         }
 
         .register-page .whatsapp-link {
@@ -591,21 +601,39 @@ export default function Register() {
             </p>
 
             <a
-              className="group-link whatsapp-link shine-text"
+              className="group-link whatsapp-link"
               href={WHATSAPP_GROUP}
               target="_blank"
               rel="noopener noreferrer"
             >
-              JOIN WHATSAPP GROUP 🤍
+              <svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">
+                <path d="M16 2.7A13.2 13.2 0 0 0 4.7 22.7L3 29l6.5-1.7A13.2 13.2 0 1 0 16 2.7Zm0 23.9c-2 0-4-.5-5.7-1.6l-.4-.2-3.9 1 1-3.8-.3-.4A10.8 10.8 0 1 1 16 26.6Zm5.9-8.1c-.3-.2-1.8-.9-2.1-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7.1a8.8 8.8 0 0 1-2.6-1.6 9.7 9.7 0 0 1-1.8-2.2c-.2-.3 0-.5.1-.7l.5-.6.3-.5c.1-.2 0-.4 0-.6s-.7-1.7-1-2.3c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4s-1.2 1.2-1.2 2.8 1.2 3.2 1.4 3.4a13.3 13.3 0 0 0 5.1 4.5c.7.3 1.3.5 1.8.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.3-.7.3-1.3.2-1.4s-.2-.3-.5-.5Z" />
+              </svg>
+              <span>JOIN WHATSAPP GROUP 🤍</span>
             </a>
 
             <a
-              className="group-link tiktok-link shine-text"
+              className="group-link tiktok-link"
               href={TIKTOK_GROUP}
               target="_blank"
               rel="noopener noreferrer"
             >
-              JOIN TIKTOK GROUP ✨
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  fill="#25F4EE"
+                  d="M19.6 5.2a5.6 5.6 0 0 1-3.4-3.3V1h-3.8v14.7a2.8 2.8 0 1 1-2.8-2.8c.4 0 .8.1 1.1.2v-3.9a6.8 6.8 0 1 0 5.5 6.7V8.4a9.4 9.4 0 0 0 5.1 1.5V6.1c-.6 0-1.2-.3-1.7-.9Z"
+                />
+                <path
+                  fill="#FE2C55"
+                  d="M16.2 1.9a5.6 5.6 0 0 0 3.4 3.3c.5.6 1.1.9 1.7.9V9.9a9.4 9.4 0 0 1-5.1-1.5v7.5a6.8 6.8 0 0 1-5.5 6.7c3.2-.7 5.5-3.5 5.5-6.9V8.4a9.4 9.4 0 0 0 5.1 1.5V6.1c-.6 0-1.2-.3-1.7-.9a5.6 5.6 0 0 1-3.4-3.3h-2Z"
+                  opacity=".9"
+                />
+                <path
+                  fill="#FFFFFF"
+                  d="M16.2 1.9a5.6 5.6 0 0 0 3.4 3.3V5a5.6 5.6 0 0 1-3.4-3.1ZM12.4 1v14.7a2.8 2.8 0 1 1-2.8-2.8c.4 0 .8.1 1.1.2v-3.9a6.8 6.8 0 1 0 5.5 6.7V8.4a9.4 9.4 0 0 0 5.1 1.5V6.1a5.6 5.6 0 0 1-5.1-5.1h-3.8Z"
+                />
+              </svg>
+              <span>JOIN TIKTOK GROUP ✨</span>
             </a>
           </section>
         )}
