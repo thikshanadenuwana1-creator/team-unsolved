@@ -1,3 +1,4 @@
+
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "../lib/supabase";
@@ -248,6 +249,7 @@ export default function Home() {
           box-shadow: none;
         }
 
+        /* TEAM LOGO */
         .home-page .brand-logo {
           display: block;
           position: relative;
@@ -271,18 +273,20 @@ export default function Home() {
           }
         }
 
+        /* TEAM NAME */
         .home-page .brand-name {
           display: block;
           position: relative;
           z-index: 5;
-          width: min(440px, 90vw);
+          width: min(320px, 78vw);
           height: auto;
-          max-height: 160px;
+          max-height: 105px;
           object-fit: contain;
-          margin: 12px auto 8px;
+          margin: 0 auto 10px;
           background: transparent;
         }
 
+        /* MANDALA */
         .home-page .heart-identity {
           padding: 20px 10px 30px;
           text-align: center;
@@ -367,6 +371,7 @@ export default function Home() {
           }
         }
 
+        /* EVERY FEELING HAS A STORY */
         .home-page .heart-identity .verse {
           display: block;
           width: fit-content;
@@ -386,6 +391,7 @@ export default function Home() {
           box-shadow: none;
         }
 
+        /* CALM SOFT HEARTFELT */
         .home-page .heart-identity .words {
           display: block;
           width: fit-content;
@@ -406,6 +412,7 @@ export default function Home() {
           text-shadow: 0 0 10px rgba(142, 203, 240, 0.7);
         }
 
+        /* OUR WORK PHOTOS */
         .home-page .work-grid {
           display: flex;
           flex-direction: column;
@@ -475,13 +482,30 @@ export default function Home() {
         }
       `}</style>
 
-      {/* TEAM LOGO */}
+      {/* TEAM LOGO AND TEAM NAME */}
       <section className="brand-hero">
         <img
           className="brand-logo"
           src={teamLogo}
           alt="TEAM UNSOLVED logo"
         />
+
+        <img
+          className="brand-name"
+          src={teamName}
+          alt="TEAM UNSOLVED name"
+        />
+
+        <p
+          style={{
+            color: "#c8d7ec",
+            fontSize: 15,
+            fontWeight: 800,
+            margin: "8px 0",
+          }}
+        >
+          Established 2027
+        </p>
       </section>
 
       {/* MANDALA ANIMATION */}
@@ -527,24 +551,6 @@ export default function Home() {
             />
           </svg>
         </div>
-
-        {/* TEAM NAME IMAGE - RESTORED */}
-        <img
-          className="brand-name"
-          src={teamName}
-          alt="TEAM UNSOLVED name"
-        />
-
-        <p
-          style={{
-            color: "#c8d7ec",
-            fontSize: 15,
-            fontWeight: 800,
-            margin: "8px 0",
-          }}
-        >
-          Established 2027
-        </p>
 
         <p className="verse">Every feeling has a story.</p>
         <p className="words">calm · soft · heartfelt</p>
