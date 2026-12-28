@@ -3,6 +3,10 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 
+import teamLogo from "../assets/team_unsolved_mandala.png";
+import teamMandala from "../assets/team_unsolved_mandala_full.png";
+import teamName from "../assets/team_unsolved_wordmark.png";
+
 export default function Home() {
   const [showRules, setShowRules] = useState(false);
   const [showInshot, setShowInshot] = useState(false);
@@ -256,8 +260,7 @@ export default function Home() {
           border-radius: 0;
           margin: 0 auto 8px;
           filter: drop-shadow(0 7px 12px rgba(57,120,220,0.35));
-          animation: teamLogoRotate 20s linear infinite;
-          mix-blend-mode: screen;
+          animation: teamLogoRotate 25s linear infinite;
           background: transparent;
         }
 
@@ -280,7 +283,6 @@ export default function Home() {
           max-height: 105px;
           object-fit: contain;
           margin: 0 auto 10px;
-          mix-blend-mode: screen;
           background: transparent;
         }
 
@@ -304,8 +306,8 @@ export default function Home() {
           width: 100%;
           height: 100%;
           object-fit: contain;
-          mix-blend-mode: screen;
           z-index: 1;
+          background: transparent;
         }
 
         .home-page .heart-identity .orbit {
@@ -371,43 +373,42 @@ export default function Home() {
 
         /* EVERY FEELING HAS A STORY */
         .home-page .heart-identity .verse {
-          display: inline-block;
+          display: block;
+          width: fit-content;
+          max-width: 95%;
+          box-sizing: border-box;
           font-family: Georgia, serif;
           font-style: italic;
           font-size: clamp(1.7rem, 5.8vw, 2.5rem);
           line-height: 1.35;
-          margin: 18px auto 0;
-          padding: 15px 22px;
+          margin: 4px auto 0;
+          padding: 0;
           color: #f0f8ff;
-          background: linear-gradient(
-            135deg,
-            rgba(35, 65, 100, 0.96),
-            rgba(50, 75, 115, 0.94)
-          );
-          border: 1px solid rgba(170, 215, 255, 0.45);
-          border-radius: 18px;
+          background: transparent;
+          border: none;
+          border-radius: 0;
           text-shadow: 0 0 12px rgba(142, 203, 240, 0.8);
-          box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+          box-shadow: none;
         }
 
         /* CALM SOFT HEARTFELT */
         .home-page .heart-identity .words {
           display: block;
           width: fit-content;
-          max-width: 90%;
+          max-width: 95%;
           box-sizing: border-box;
-          margin: 10px auto 0;
-          padding: 10px 18px;
+          margin: 5px auto 0;
+          padding: 0;
           font-family: Georgia, serif;
           letter-spacing: .3em;
           text-transform: uppercase;
           font-size: .78rem;
           line-height: 1.8;
           font-weight: 800;
-          color: #e4f3ff;
-          background: rgba(35, 65, 100, 0.94);
-          border: 1px solid rgba(170, 215, 255, 0.4);
-          border-radius: 14px;
+          color: #9ecde7;
+          background: transparent;
+          border: none;
+          border-radius: 0;
           text-shadow: 0 0 10px rgba(142, 203, 240, 0.7);
         }
 
@@ -459,7 +460,7 @@ export default function Home() {
           }
 
           .home-page .heart-identity .verse {
-            padding: 13px 15px;
+            padding: 0;
           }
         }
 
@@ -485,13 +486,13 @@ export default function Home() {
       <section className="brand-hero">
         <img
           className="brand-logo"
-          src="https://qu.ax/x/F71TM.jpg"
+          src={teamLogo}
           alt="TEAM UNSOLVED logo"
         />
 
         <img
           className="brand-name"
-          src="https://qu.ax/x/hXbv4.jpg"
+          src={teamName}
           alt="TEAM UNSOLVED name"
         />
 
@@ -515,7 +516,7 @@ export default function Home() {
         <div className="half">
           <img
             className="halfimg"
-            src="https://qu.ax/x/AWRuz.jpg"
+            src={teamMandala}
             alt="TEAM UNSOLVED Mandala"
           />
 
@@ -889,7 +890,7 @@ export default function Home() {
         <p style={{ margin: "8px 0", fontSize: 14 }}>
           <strong>Email:</strong>{" "}
           <a
-            href="mailto:thikshanadenuwana@gmail.com"
+            href="mailto:thikshanadenuwana724@gmail.com"
             style={{ color: "#a9c2e6" }}
           >
             thikshanadenuwana724@gmail.com
