@@ -288,7 +288,7 @@ export default function Home() {
 
         /* MANDALA */
         .home-page .heart-identity {
-          padding: 20px 10px 30px;
+          padding: 8px 10px 18px;
           text-align: center;
         }
 
@@ -381,7 +381,7 @@ export default function Home() {
           font-style: italic;
           font-size: clamp(1.7rem, 5.8vw, 2.5rem);
           line-height: 1.35;
-          margin: 4px auto 0;
+          margin: -35px auto 0;
           padding: 0;
           color: #f0f8ff;
           background: transparent;
