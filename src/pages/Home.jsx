@@ -381,7 +381,7 @@ export default function Home() {
           font-style: italic;
           font-size: clamp(1.7rem, 5.8vw, 2.5rem);
           line-height: 1.35;
-          margin: -10px auto 0;
+          margin: -65px auto 0;
           padding: 0;
           color: #f0f8ff;
           background: transparent;
@@ -892,7 +892,7 @@ export default function Home() {
         <p style={{ margin: "8px 0", fontSize: 14 }}>
           <strong>Email:</strong>{" "}
           <a
-            href="mailto:thikshanadenuwana724@gmail.com"
+            href="mailto:thikshanadenuwana@gmail.com"
             style={{ color: "#a9c2e6" }}
           >
             thikshanadenuwana724@gmail.com
