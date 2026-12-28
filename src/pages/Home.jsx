@@ -1,5 +1,4 @@
-
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 
@@ -7,9 +6,9 @@ export default function Home() {
   const [showRules, setShowRules] = useState(false);
   const [showInshot, setShowInshot] = useState(false);
   const [profiles, setProfiles] = useState([]);
-  const [profileMessage, setProfileMessage] = useState(
-    "Loading team profiles..."
-  );
+  const [profileMessage, setProfileMessage] = useState("Loading team profiles...");
+  const [playing, setPlaying] = useState(false);
+  const audioRef = useRef({ context: null, master: null, timer: null });
 
   const rules = [
     "🩸 Team එකේ කෙනෙක්ට හෝ වෙනත් Team එකකට Diss කරන්න බෑ !❌",
@@ -21,12 +20,16 @@ export default function Home() {
   ];
 
   useEffect(() => {
+    let active = true;
+
     async function loadProfiles() {
       const { data, error } = await supabase
         .from("profiles")
         .select("display_name, role, logo_url, public_note")
         .eq("published", true)
         .order("display_name", { ascending: true });
+
+      if (!active) return;
 
       if (error) {
         setProfileMessage("Unable to load team profiles.");
@@ -42,6 +45,49 @@ export default function Home() {
     }
 
     loadProfiles();
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    const elements = document.querySelectorAll(".home-page .fade");
+
+    if (!("IntersectionObserver" in window)) {
+      elements.forEach((element) => element.classList.add("show"));
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("show");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.15 }
+    );
+
+    elements.forEach((element) => observer.observe(element));
+
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      const audio = audioRef.current;
+
+      if (audio.timer) {
+        window.clearInterval(audio.timer);
+      }
+
+      if (audio.context && audio.context.state !== "closed") {
+        audio.context.close().catch(() => {});
+      }
+    };
   }, []);
 
   const sectionStyle = {
@@ -49,46 +95,118 @@ export default function Home() {
     width: "100%",
     boxSizing: "border-box",
     margin: "28px auto",
-    padding: "28px 20px",
-    borderRadius: 25,
+    padding: "26px 20px",
+    borderRadius: 24,
     background:
-      "linear-gradient(135deg, rgba(225,239,255,0.88), rgba(226,218,255,0.88))",
-    border: "1px solid rgba(126,151,220,0.4)",
-    boxShadow: "0 12px 35px rgba(72,83,160,0.16)",
+      "linear-gradient(135deg, rgba(20,35,59,0.96), rgba(29,42,70,0.96))",
+    border: "1px solid rgba(125,157,210,0.24)",
+    boxShadow: "0 12px 30px rgba(0,0,0,0.24)",
     backdropFilter: "blur(14px)",
     WebkitBackdropFilter: "blur(14px)",
     textAlign: "center",
   };
 
   const headingStyle = {
-    color: "#443477",
-    fontSize: 23,
+    color: "#dce7f7",
+    fontSize: 22,
     fontWeight: 900,
     letterSpacing: 1,
-    marginBottom: 20,
+    margin: "0 0 18px",
   };
 
   const buttonStyle = {
     border: "none",
     borderRadius: 30,
-    padding: "13px 23px",
+    padding: "12px 22px",
     margin: 7,
     color: "#fff",
     fontWeight: 900,
     fontSize: 13,
-    letterSpacing: 0.5,
-    background: "linear-gradient(110deg, #527fe0, #8063cf, #a16bc9)",
-    boxShadow: "0 7px 20px rgba(86,91,180,0.28)",
+    letterSpacing: 0.4,
+    background: "linear-gradient(110deg, #315b91, #4b5f9b, #655b9b)",
+    boxShadow: "0 7px 18px rgba(0,0,0,0.28)",
     cursor: "pointer",
   };
 
-  const photoStyle = {
-    width: "100%",
-    height: 230,
-    objectFit: "cover",
-    borderRadius: 17,
-    display: "block",
-  };
+  function playChord(context, master, notes) {
+    const now = context.currentTime;
+
+    notes.forEach((frequency, index) => {
+      const oscillator = context.createOscillator();
+      const gain = context.createGain();
+
+      oscillator.type = "sine";
+      oscillator.frequency.value = frequency;
+      oscillator.detune.value = (index - 1) * 4;
+
+      gain.gain.setValueAtTime(0, now);
+      gain.gain.linearRampToValueAtTime(0.05, now + 3);
+      gain.gain.linearRampToValueAtTime(0, now + 8);
+
+      oscillator.connect(gain);
+      gain.connect(master);
+
+      oscillator.start(now);
+      oscillator.stop(now + 8.2);
+    });
+  }
+
+  async function toggleVibe() {
+    const audio = audioRef.current;
+
+    const chords = [
+      [220, 277.18, 329.63],
+      [196, 246.94, 293.66],
+      [174.61, 220, 261.63],
+      [196, 246.94, 329.63],
+    ];
+
+    if (!playing) {
+      const AudioContextClass =
+        window.AudioContext || window.webkitAudioContext;
+
+      if (!AudioContextClass) return;
+
+      if (!audio.context) {
+        audio.context = new AudioContextClass();
+        audio.master = audio.context.createGain();
+        audio.master.gain.value = 0.9;
+        audio.master.connect(audio.context.destination);
+      }
+
+      await audio.context.resume();
+
+      let chordIndex = 0;
+
+      playChord(
+        audio.context,
+        audio.master,
+        chords[chordIndex++ % chords.length]
+      );
+
+      audio.timer = window.setInterval(() => {
+        playChord(
+          audio.context,
+          audio.master,
+          chords[chordIndex++ % chords.length]
+        );
+      }, 5000);
+
+      setPlaying(true);
+    } else {
+      if (audio.timer) {
+        window.clearInterval(audio.timer);
+      }
+
+      audio.timer = null;
+
+      if (audio.context) {
+        await audio.context.suspend();
+      }
+
+      setPlaying(false);
+    }
+  }
 
   return (
     <main
@@ -97,109 +215,305 @@ export default function Home() {
         position: "relative",
         zIndex: 1,
         minHeight: "100vh",
-        padding: "25px 15px 50px",
-        color: "#40366f",
+        padding: "25px 15px 40px",
+        color: "#dce7f7",
+        background:
+          "linear-gradient(180deg, rgba(7,15,30,0.78), rgba(10,20,39,0.86))",
         fontFamily: "'Trebuchet MS', 'Segoe UI', sans-serif",
       }}
     >
-      {/* HERO */}
-      <section
-        style={{
-          maxWidth: 950,
-          boxSizing: "border-box",
-          margin: "10px auto 35px",
-          padding: "40px 18px",
-          borderRadius: 32,
-          textAlign: "center",
-          background:
-            "linear-gradient(135deg, rgba(190,222,255,0.88), rgba(213,200,255,0.88), rgba(194,224,255,0.88))",
-          border: "1px solid rgba(255,255,255,0.8)",
-          boxShadow: "0 16px 42px rgba(76,91,170,0.2)",
-          backdropFilter: "blur(14px)",
-        }}
-      >
+      <style>{`
+        .home-page .fade {
+          opacity: 0;
+          transform: translateY(24px);
+          transition: opacity 1.2s ease, transform 1.2s ease;
+        }
+
+        .home-page .fade.show {
+          opacity: 1;
+          transform: none;
+        }
+
+        .home-page .brand-hero {
+          max-width: 950px;
+          margin: 8px auto 20px;
+          padding: 34px 12px 8px;
+          text-align: center;
+          background: transparent;
+          border: 0;
+          box-shadow: none;
+        }
+
+        .home-page .brand-logo {
+          display: block;
+          width: min(245px, 68vw);
+          height: 245px;
+          object-fit: cover;
+          border-radius: 50%;
+          clip-path: circle(49% at 50% 50%);
+          margin: 0 auto 8px;
+          mix-blend-mode: multiply;
+          filter: drop-shadow(0 7px 12px rgba(57,63,120,.12));
+        }
+
+        .home-page .brand-name {
+          display: block;
+          width: min(380px, 90vw);
+          max-height: 125px;
+          object-fit: contain;
+          margin: 0 auto 10px;
+          mix-blend-mode: multiply;
+        }
+
+        .home-page .heart-identity {
+          padding: 20px 10px 30px;
+          text-align: center;
+        }
+
+        .home-page .heart-identity .half {
+          position: relative;
+          width: min(340px, 80vw);
+          aspect-ratio: 2/1;
+          margin: 0 auto;
+        }
+
+        .home-page .heart-identity .halfimg {
+          position: absolute;
+          inset: 0;
+          background-size: 100% 200%;
+          background-position: top;
+          background-repeat: no-repeat;
+        }
+
+        .home-page .heart-identity .orbit {
+          position: absolute;
+          left: -5%;
+          top: -10%;
+          width: 110%;
+          height: 110%;
+          overflow: visible;
+        }
+
+        .home-page .heart-identity .snake {
+          stroke: #8ecbf0;
+          stroke-linecap: round;
+          stroke-dasharray: 22 200;
+          stroke-dashoffset: 22;
+          animation: teamSlither 9s ease-in-out infinite;
+        }
+
+        .home-page .heart-identity .snake.glow {
+          stroke-width: 7;
+          opacity: .9;
+        }
+
+        .home-page .heart-identity .snake.core {
+          stroke: #fff;
+          stroke-width: 2.2;
+        }
+
+        @keyframes teamSlither {
+          0% {
+            stroke-dashoffset: 22;
+            opacity: 0;
+          }
+          8% {
+            opacity: 1;
+          }
+          42% {
+            stroke-dashoffset: -100;
+            opacity: 1;
+          }
+          50% {
+            stroke-dashoffset: -100;
+            opacity: 0;
+          }
+          58% {
+            stroke-dashoffset: -100;
+            opacity: 0;
+          }
+          60% {
+            opacity: 1;
+          }
+          92% {
+            stroke-dashoffset: 22;
+            opacity: 1;
+          }
+          100% {
+            stroke-dashoffset: 22;
+            opacity: 0;
+          }
+        }
+
+        .home-page .heart-identity .verse {
+          font-family: Georgia, serif;
+          font-style: italic;
+          font-size: clamp(1.7rem, 5.8vw, 2.5rem);
+          margin: 18px 0 0;
+          color: #263d4c;
+          text-shadow: 0 0 22px rgba(142,203,240,.55);
+        }
+
+        .home-page .heart-identity .words {
+          font-family: Georgia, serif;
+          letter-spacing: .3em;
+          text-transform: uppercase;
+          font-size: .78rem;
+          color: #527d91;
+          margin-top: 10px;
+        }
+
+        .home-page .work-grid {
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+          gap: 16px;
+          margin-top: 20px;
+          align-items: start;
+        }
+
+        .home-page .work-grid img {
+          display: block;
+          width: 100%;
+          height: auto;
+          aspect-ratio: 900/1124;
+          object-fit: cover;
+          border-radius: 16px;
+          box-shadow: 0 7px 20px rgba(70,80,130,.14);
+        }
+
+        .home-page .small-contact {
+          max-width: 650px;
+          padding: 20px 18px;
+          margin: 22px auto;
+        }
+
+        .home-page .music-button {
+          position: fixed;
+          right: 18px;
+          bottom: 18px;
+          z-index: 20;
+          border: 0;
+          cursor: pointer;
+          padding: 10px 18px;
+          border-radius: 30px;
+          background: #fff;
+          color: #344d5c;
+          box-shadow: 0 0 18px rgba(142,203,240,.8);
+          font-size: 13px;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          .home-page .fade {
+            opacity: 1;
+            transform: none;
+            transition: none;
+          }
+
+          .home-page .heart-identity .snake {
+            animation: none;
+            opacity: .6;
+          }
+        }
+      `}</style>
+
+      {/* TEAM LOGO AND TEAM NAME */}
+      <section className="brand-hero">
         <img
+          className="brand-logo"
           src="https://qu.ax/EFjAc.jpg"
-          alt="TEAM UNSOLVED logo"
-          style={{
-            display: "block",
-            width: "min(250px, 70vw)",
-            height: 250,
-            objectFit: "contain",
-            margin: "0 auto 10px",
-            filter: "drop-shadow(0 9px 14px rgba(57,63,120,0.25))",
-          }}
+          alt="TEAM UNSOLVED circular logo"
         />
 
         <img
+          className="brand-name"
           src="https://qu.ax/N5UEv.jpg"
-          alt="TEAM UNSOLVED wordmark"
-          style={{
-            display: "block",
-            width: "min(380px, 90vw)",
-            maxHeight: 150,
-            objectFit: "contain",
-            margin: "0 auto 20px",
-            filter: "drop-shadow(0 6px 12px rgba(57,63,120,0.2))",
-          }}
+          alt="TEAM UNSOLVED name"
         />
-
-        <h1
-          style={{
-            color: "#352765",
-            fontSize: "clamp(30px, 7vw, 52px)",
-            fontWeight: 1000,
-            letterSpacing: 2,
-            margin: "15px 0",
-            textShadow: "0 3px 12px rgba(255,255,255,0.75)",
-          }}
-        >
-          𝐓𝐄𝐀𝐌 𝐔𝐍𝐒𝐎𝐋𝐕𝐄𝐃 🤍
-        </h1>
 
         <p
           style={{
-            color: "#493b80",
-            fontSize: "clamp(14px, 3vw, 19px)",
-            fontWeight: 900,
-            lineHeight: 1.8,
-            margin: "15px 0",
+            color: "#c8d7ec",
+            fontSize: 15,
+            fontWeight: 800,
+            margin: "8px 0",
           }}
         >
-          wяι†ε yσυя ѕ†σяу wι†н υѕ ,
-          "†εαм υηѕℓσvε∂ !
-        </p>
-
-        <p style={{ color: "#554a91", fontSize: 16, fontWeight: 800 }}>
           Established 2027
         </p>
       </section>
 
+      {/* MANDALA ANIMATION */}
+      <section
+        className="heart-identity fade"
+        aria-label="Every feeling has a story"
+      >
+        <div className="half">
+          <div
+            className="halfimg"
+            style={{
+              backgroundImage: "url('/team-unsolved/mandala.png')",
+            }}
+          />
+
+          <svg
+            className="orbit"
+            viewBox="0 0 420 220"
+            aria-hidden="true"
+          >
+            <defs>
+              <filter id="teamGlow">
+                <feGaussianBlur stdDeviation="4" result="blur" />
+                <feMerge>
+                  <feMergeNode in="blur" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
+            </defs>
+
+            <path
+              className="snake glow"
+              d="M 10 200 A 190 190 0 0 1 390 200"
+              pathLength="100"
+              filter="url(#teamGlow)"
+              fill="none"
+            />
+
+            <path
+              className="snake core"
+              d="M 10 200 A 190 190 0 0 1 390 200"
+              pathLength="100"
+              fill="none"
+            />
+          </svg>
+        </div>
+
+        <p className="verse">Every feeling has a story.</p>
+        <p className="words">calm · soft · heartfelt</p>
+      </section>
+
       {/* OUR STORY */}
-      <section style={sectionStyle}>
+      <section className="fade" style={sectionStyle}>
         <h2 style={headingStyle}>𝐎𝐔𝐑 𝐒𝐓𝐎𝐑𝐘</h2>
 
-        <p style={{ lineHeight: 1.9, fontSize: 15, color: "#514477" }}>
-          We paused, we missed it, we came back. Now we are here again,
-          with new voices and the same soft heart, turning quiet feelings
-          into words.
+        <p style={{ lineHeight: 1.9, fontSize: 15, color: "#c5d3e8" }}>
+          We paused, we missed it, we came back. Now we are here again, with
+          new voices and the same soft heart, turning quiet feelings into
+          words.
         </p>
+      </section>
 
-        <p
-          style={{
-            marginTop: 15,
-            lineHeight: 1.9,
-            fontSize: 14,
-            color: "#514477",
-          }}
-        >
-          We are a team of Sri Lankan TikTok page admins. We post calm,
-          sad, soft-vibe Sinhala quote videos, made to touch the heart.
+      {/* WHAT WE DO */}
+      <section className="fade" style={sectionStyle}>
+        <h2 style={headingStyle}>𝐖𝐇𝐀𝐓 𝐖𝐄 𝐃𝐎</h2>
+
+        <p style={{ lineHeight: 1.9, fontSize: 15, color: "#c5d3e8" }}>
+          We are a team of Sri Lankan TikTok page admins. We post calm, sad,
+          soft-vibe Sinhala quote videos, made to touch the heart.
         </p>
       </section>
 
       {/* OUR TEAM */}
-      <section style={sectionStyle}>
+      <section className="fade" style={sectionStyle}>
         <h2 style={headingStyle}>𝐎𝐔𝐑 𝐓𝐄𝐀𝐌</h2>
 
         {profileMessage && <p>{profileMessage}</p>}
@@ -207,22 +521,22 @@ export default function Home() {
         <div
           style={{
             display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))",
-            gap: 18,
-            marginTop: 20,
+            gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))",
+            gap: 16,
+            marginTop: 18,
           }}
         >
           {profiles.map((profile, index) => (
             <article
               key={`${profile.display_name}-${index}`}
               style={{
-                padding: 20,
-                border: "1px solid rgba(130,145,215,0.4)",
-                borderRadius: 20,
+                padding: 18,
+                border: "1px solid rgba(125,157,210,0.25)",
+                borderRadius: 18,
                 background:
-                  "linear-gradient(145deg, rgba(228,239,255,0.95), rgba(218,210,255,0.9))",
+                  "linear-gradient(145deg, rgba(29,47,75,0.98), rgba(35,45,76,0.98))",
                 textAlign: "center",
-                boxShadow: "0 8px 22px rgba(90,100,170,0.14)",
+                boxShadow: "0 7px 18px rgba(0,0,0,0.22)",
               }}
             >
               {profile.logo_url && (
@@ -230,20 +544,34 @@ export default function Home() {
                   src={profile.logo_url}
                   alt={`${profile.display_name} logo`}
                   style={{
-                    width: 115,
-                    height: 115,
+                    width: 105,
+                    height: 105,
                     objectFit: "contain",
-                    marginBottom: 12,
+                    marginBottom: 10,
                   }}
                 />
               )}
 
-              <h3 style={{ color: "#443477", fontWeight: 900 }}>
+              <h3
+                style={{
+                  color: "#dce7f7",
+                  fontWeight: 900,
+                  margin: 0,
+                }}
+              >
                 {profile.display_name}
               </h3>
 
-              <p style={{ marginTop: 8, fontWeight: 900, color: "#7160b2" }}>
-                {profile.role === "leader" ? "TEAM LEADER" : "TEAM MEMBER"}
+              <p
+                style={{
+                  marginTop: 8,
+                  fontWeight: 900,
+                  color: "#9fb6dc",
+                }}
+              >
+                {profile.role === "leader"
+                  ? "TEAM LEADER"
+                  : "TEAM MEMBER"}
               </p>
 
               {profile.public_note && (
@@ -255,7 +583,7 @@ export default function Home() {
       </section>
 
       {/* TEAM RULES */}
-      <section style={sectionStyle}>
+      <section className="fade" style={sectionStyle}>
         <h2 style={headingStyle}>𝐓𝐄𝐀𝐌 𝐑𝐔𝐋𝐄𝐒</h2>
 
         <button
@@ -268,14 +596,14 @@ export default function Home() {
         {showRules && (
           <div
             style={{
-              marginTop: 22,
-              padding: 18,
-              borderRadius: 18,
-              background: "rgba(199,213,255,0.55)",
+              marginTop: 20,
+              padding: 17,
+              borderRadius: 17,
+              background: "rgba(10,20,38,0.72)",
               textAlign: "left",
             }}
           >
-            <h3 style={{ color: "#443477", textAlign: "center" }}>
+            <h3 style={{ color: "#dce7f7", textAlign: "center" }}>
               Team Unsolved 🤍! 🗣️!
             </h3>
 
@@ -284,7 +612,7 @@ export default function Home() {
                 key={index}
                 style={{
                   padding: "10px 7px",
-                  color: "#443b70",
+                  color: "#d2def0",
                   lineHeight: 1.8,
                   fontWeight: 700,
                   borderBottom: "1px solid rgba(100,110,180,0.2)",
@@ -294,11 +622,17 @@ export default function Home() {
               </p>
             ))}
 
-            <h3 style={{ marginTop: 22, textAlign: "center", color: "#55418f" }}>
+            <h3
+              style={{
+                marginTop: 22,
+                textAlign: "center",
+                color: "#b9c9e4",
+              }}
+            >
               WELCOME
             </h3>
 
-            <h3 style={{ textAlign: "center", color: "#443477" }}>
+            <h3 style={{ textAlign: "center", color: "#dce7f7" }}>
               TEAM UNSOLVED 🤍!
             </h3>
 
@@ -308,7 +642,7 @@ export default function Home() {
       </section>
 
       {/* REGISTRATION */}
-      <section style={sectionStyle}>
+      <section className="fade" style={sectionStyle}>
         <h2 style={headingStyle}>𝐉𝐎𝐈𝐍 𝐎𝐔𝐑 𝐓𝐄𝐀𝐌</h2>
 
         <p style={{ lineHeight: 1.8, fontSize: 15 }}>
@@ -320,14 +654,15 @@ export default function Home() {
           to="/register"
           style={{
             display: "inline-block",
-            marginTop: 18,
-            padding: "14px 28px",
+            marginTop: 16,
+            padding: "13px 27px",
             borderRadius: 30,
             textDecoration: "none",
             color: "#fff",
             fontWeight: 900,
-            background: "linear-gradient(110deg, #4f78d9, #8060cc, #a06bc9)",
-            boxShadow: "0 8px 24px rgba(77,81,170,0.32)",
+            background:
+              "linear-gradient(110deg, #4f78d9, #8060cc, #a06bc9)",
+            boxShadow: "0 8px 22px rgba(77,81,170,0.25)",
           }}
         >
           REGISTER NOW
@@ -335,45 +670,36 @@ export default function Home() {
       </section>
 
       {/* OUR WORK */}
-      <section style={sectionStyle}>
+      <section className="fade" style={sectionStyle}>
         <h2 style={headingStyle}>𝐎𝐔𝐑 𝐖𝐎𝐑𝐊</h2>
 
-        <p style={{ lineHeight: 1.8, marginBottom: 20 }}>
-          A collection of our team's creative moments and work.
+        <p style={{ lineHeight: 1.8, marginBottom: 14 }}>
+          A few of our recent posts.
         </p>
 
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
-            gap: 15,
-          }}
-        >
+        <div className="work-grid">
           <img
-            src="https://qu.ax/Csdsj"
-            alt="TEAM UNSOLVED work 1"
-            style={photoStyle}
+            src="/team-unsolved/our-work-1.jpg"
+            alt="TEAM UNSOLVED post"
             loading="lazy"
           />
 
           <img
-            src="https://qu.ax/eIJ1t"
-            alt="TEAM UNSOLVED work 2"
-            style={photoStyle}
+            src="/team-unsolved/our-work-2.jpg"
+            alt="TEAM UNSOLVED post"
             loading="lazy"
           />
 
           <img
-            src="https://tmpfiles.org/dl/wwAF8sLjJie3/media_1798431648565.jpg"
-            alt="TEAM UNSOLVED work 3"
-            style={photoStyle}
+            src="/team-unsolved/our-work-3.jpg"
+            alt="TEAM UNSOLVED post"
             loading="lazy"
           />
         </div>
       </section>
 
-      {/* WHAT YOU GET */}
-      <section style={sectionStyle}>
+      {/* WHAT YOU GET + INSHOT */}
+      <section className="fade" style={sectionStyle}>
         <h2 style={headingStyle}>𝐖𝐇𝐀𝐓 𝐘𝐎𝐔 𝐆𝐄𝐓</h2>
 
         <div style={{ textAlign: "left", lineHeight: 2, fontSize: 15 }}>
@@ -384,12 +710,11 @@ export default function Home() {
           <p>🌙 A chance to grow with TEAM UNSOLVED.</p>
         </div>
 
-        {/* INSHOT MOD - INSIDE WHAT YOU GET */}
-        <div style={{ marginTop: 22 }}>
+        <div style={{ marginTop: 18 }}>
           <button
             style={{
               ...buttonStyle,
-              padding: "9px 18px",
+              padding: "9px 17px",
               fontSize: 12,
               margin: 0,
             }}
@@ -401,17 +726,29 @@ export default function Home() {
           {showInshot && (
             <div
               style={{
-                marginTop: 16,
-                padding: 16,
+                marginTop: 15,
+                padding: 15,
                 borderRadius: 16,
-                background: "rgba(196,210,255,0.55)",
+                background: "rgba(9,20,39,0.82)",
               }}
             >
-              <h3 style={{ color: "#443477", fontSize: 17 }}>
+              <h3
+                style={{
+                  color: "#dce7f7",
+                  fontSize: 16,
+                  margin: 0,
+                }}
+              >
                 INSHOT MOD DOWNLOAD
               </h3>
 
-              <p style={{ marginTop: 10, lineHeight: 1.8, fontSize: 14 }}>
+              <p
+                style={{
+                  marginTop: 9,
+                  lineHeight: 1.8,
+                  fontSize: 14,
+                }}
+              >
                 Download TEAM UNSOLVED recommended InShot MOD.
               </p>
 
@@ -421,10 +758,10 @@ export default function Home() {
                 rel="noopener noreferrer"
                 style={{
                   display: "inline-block",
-                  marginTop: 12,
-                  padding: "11px 19px",
+                  marginTop: 10,
+                  padding: "10px 18px",
                   borderRadius: 25,
-                  background: "#7560c5",
+                  background: "#435d91",
                   color: "white",
                   textDecoration: "none",
                   fontWeight: 900,
@@ -439,41 +776,50 @@ export default function Home() {
       </section>
 
       {/* TEAM ACTIVITY */}
-      <section style={sectionStyle}>
+      <section className="fade" style={sectionStyle}>
         <h2 style={headingStyle}>𝐓𝐄𝐀𝐌 𝐀𝐂𝐓𝐈𝐕𝐈𝐓𝐘 & 𝐔𝐏𝐃𝐀𝐓𝐄𝐒</h2>
 
         <p style={{ lineHeight: 1.8, fontSize: 14 }}>
           Team activities, announcements and new updates will be shared here.
         </p>
 
-        <p style={{ marginTop: 12, color: "#7560b2", fontWeight: 800 }}>
+        <p
+          style={{
+            marginTop: 10,
+            color: "#a9bee0",
+            fontWeight: 800,
+          }}
+        >
           Stay connected with TEAM UNSOLVED!
         </p>
       </section>
 
       {/* FAQ */}
-      <section style={sectionStyle}>
+      <section className="fade" style={sectionStyle}>
         <h2 style={headingStyle}>𝐅𝐀𝐐</h2>
 
         <div style={{ textAlign: "left", lineHeight: 1.8 }}>
-          <h3 style={{ color: "#443477", fontSize: 16 }}>
+          <h3 style={{ color: "#dce7f7", fontSize: 15 }}>
             How can I join TEAM UNSOLVED?
           </h3>
-          <p style={{ marginBottom: 17, fontSize: 14 }}>
+
+          <p style={{ marginBottom: 15, fontSize: 14 }}>
             Visit the Registration page and submit your application.
           </p>
 
-          <h3 style={{ color: "#443477", fontSize: 16 }}>
+          <h3 style={{ color: "#dce7f7", fontSize: 15 }}>
             How can I become a team leader?
           </h3>
-          <p style={{ marginBottom: 17, fontSize: 14 }}>
+
+          <p style={{ marginBottom: 15, fontSize: 14 }}>
             Select your preferred leadership role when completing the
             registration form.
           </p>
 
-          <h3 style={{ color: "#443477", fontSize: 16 }}>
+          <h3 style={{ color: "#dce7f7", fontSize: 15 }}>
             Where can I see team members?
           </h3>
+
           <p style={{ fontSize: 14 }}>
             Approved and published team profiles appear in the Our Team
             section.
@@ -482,18 +828,34 @@ export default function Home() {
       </section>
 
       {/* CONTACT */}
-      <section style={sectionStyle}>
-        <h2 style={headingStyle}>𝐂𝐎𝐍𝐓𝐀𝐂𝐓 𝐔𝐒</h2>
+      <section
+        className="fade small-contact"
+        style={{
+          ...sectionStyle,
+          maxWidth: 650,
+          padding: "20px 18px",
+          margin: "22px auto",
+        }}
+      >
+        <h2
+          style={{
+            ...headingStyle,
+            fontSize: 20,
+            marginBottom: 12,
+          }}
+        >
+          𝐂𝐎𝐍𝐓𝐀𝐂𝐓 𝐔𝐒
+        </h2>
 
-        <p style={{ marginBottom: 12 }}>
+        <p style={{ marginBottom: 8, fontSize: 14 }}>
           Have a question? Get in touch with TEAM UNSOLVED.
         </p>
 
-        <p style={{ margin: "12px 0" }}>
+        <p style={{ margin: "8px 0", fontSize: 14 }}>
           <strong>Email:</strong>{" "}
           <a
             href="mailto:thikshanadenuwan724@gmail.com"
-            style={{ color: "#5947a0" }}
+            style={{ color: "#a9c2e6" }}
           >
             thikshanadenuwan724@gmail.com
           </a>
@@ -505,13 +867,14 @@ export default function Home() {
           rel="noopener noreferrer"
           style={{
             display: "inline-block",
-            marginTop: 12,
-            padding: "12px 22px",
+            marginTop: 8,
+            padding: "10px 18px",
             borderRadius: 25,
-            background: "#7560c5",
+            background: "#435d91",
             color: "white",
             textDecoration: "none",
             fontWeight: 900,
+            fontSize: 12,
           }}
         >
           CONTACT ON WHATSAPP
@@ -522,22 +885,31 @@ export default function Home() {
       <footer
         style={{
           maxWidth: 850,
-          margin: "35px auto 0",
-          padding: "25px 15px",
+          margin: "28px auto 0",
+          padding: "22px 15px",
           textAlign: "center",
-          color: "#514477",
-          borderTop: "1px solid rgba(126,151,220,0.35)",
+          color: "#c5d3e8",
+          borderTop: "1px solid rgba(125,157,210,0.24)",
           lineHeight: 2,
         }}
       >
-        <h3 style={{ fontSize: 18, fontWeight: 900 }}>
+        <h3 style={{ fontSize: 17, fontWeight: 900, margin: 0 }}>
           𝐓𝐄𝐀𝐌 𝐔𝐍𝐒𝐎𝐋𝐕𝐄𝐃 🤍
         </h3>
 
         <p>© 2027 TEAM UNSOLVED</p>
         <p>© All Rights Reserved</p>
+
         <p style={{ fontWeight: 900 }}>𝕯𝖊𝖓𝖚 🩷!</p>
       </footer>
+
+      <button
+        className="music-button"
+        onClick={toggleVibe}
+        type="button"
+      >
+        {playing ? "Pause the vibe" : "Feel the vibe"}
+      </button>
     </main>
   );
 }
