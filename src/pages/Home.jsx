@@ -256,12 +256,8 @@ export default function Home() {
           animation: teamLogoRotate 35s linear infinite;
         }
         @keyframes teamLogoRotate {
-          from {
-            transform: rotate(0deg);
-          }
-          to {
-            transform: rotate(360deg);
-          }
+          from { transform: rotate(0deg); }
+          to { transform: rotate(360deg); }
         }
         .home-page .brand-name {
           display: block;
@@ -316,36 +312,14 @@ export default function Home() {
           stroke-width: 2.2;
         }
         @keyframes teamSlither {
-          0% {
-            stroke-dashoffset: 22;
-            opacity: 0;
-          }
-          8% {
-            opacity: 1;
-          }
-          42% {
-            stroke-dashoffset: -100;
-            opacity: 1;
-          }
-          50% {
-            stroke-dashoffset: -100;
-            opacity: 0;
-          }
-          58% {
-            stroke-dashoffset: -100;
-            opacity: 0;
-          }
-          60% {
-            opacity: 1;
-          }
-          92% {
-            stroke-dashoffset: 22;
-            opacity: 1;
-          }
-          100% {
-            stroke-dashoffset: 22;
-            opacity: 0;
-          }
+          0% { stroke-dashoffset: 22; opacity: 0; }
+          8% { opacity: 1; }
+          42% { stroke-dashoffset: -100; opacity: 1; }
+          50% { stroke-dashoffset: -100; opacity: 0; }
+          58% { stroke-dashoffset: -100; opacity: 0; }
+          60% { opacity: 1; }
+          92% { stroke-dashoffset: 22; opacity: 1; }
+          100% { stroke-dashoffset: 22; opacity: 0; }
         }
         .home-page .heart-identity .verse {
           font-family: Georgia, serif;
@@ -414,46 +388,30 @@ export default function Home() {
         }
       `}</style>
 
-      {/* TEAM LOGO AND TEAM NAME */}
       <section className="brand-hero">
         <img
           className="brand-logo"
-          src="https://qu.ax/x/F71TM.jpg/"
+          src="/assets/team-unsolved-logo-blue.png"
           alt="TEAM UNSOLVED circular logo"
         />
         <img
           className="brand-name"
-          src="https://qu.ax/x/hXbv4.jpg/"
+          src="/assets/team-unsolved-name-white.png"
           alt="TEAM UNSOLVED name"
         />
-        <p
-          style={{
-            color: "#c8d7ec",
-            fontSize: 15,
-            fontWeight: 800,
-            margin: "8px 0",
-          }}
-        >
+        <p style={{ color: "#c8d7ec", fontSize: 15, fontWeight: 800, margin: "8px 0" }}>
           Established 2027
         </p>
       </section>
 
-      {/* MANDALA ANIMATION */}
-      <section
-        className="heart-identity fade"
-        aria-label="Every feeling has a story"
-      >
+      <section className="heart-identity fade" aria-label="Every feeling has a story">
         <div className="half">
           <img
             className="halfimg"
-            src="https://qu.ax/x/AWRuz.jpg/"
+            src="/assets/team-unsolved-mandala-transparent.png"
             alt="TEAM UNSOLVED Mandala"
           />
-          <svg
-            className="orbit"
-            viewBox="0 0 420 220"
-            aria-hidden="true"
-          >
+          <svg className="orbit" viewBox="0 0 420 220" aria-hidden="true">
             <defs>
               <filter id="teamGlow">
                 <feGaussianBlur stdDeviation="4" result="blur" />
@@ -463,214 +421,81 @@ export default function Home() {
                 </feMerge>
               </filter>
             </defs>
-            <path
-              className="snake glow"
-              d="M 10 200 A 190 190 0 0 1 390 200"
-              pathLength="100"
-              filter="url(#teamGlow)"
-              fill="none"
-            />
-            <path
-              className="snake core"
-              d="M 10 200 A 190 190 0 0 1 390 200"
-              pathLength="100"
-              fill="none"
-            />
+            <path className="snake glow" d="M 10 200 A 190 190 0 0 1 390 200" pathLength="100" filter="url(#teamGlow)" fill="none" />
+            <path className="snake core" d="M 10 200 A 190 190 0 0 1 390 200" pathLength="100" fill="none" />
           </svg>
         </div>
         <p className="verse">Every feeling has a story.</p>
         <p className="words">calm · soft · heartfelt</p>
       </section>
 
-      {/* OUR STORY */}
       <section className="fade" style={sectionStyle}>
         <h2 style={headingStyle}>𝐎𝐔𝐑 𝐒𝐓𝐎𝐑𝐘</h2>
         <p style={{ lineHeight: 1.9, fontSize: 15, color: "#c5d3e8" }}>
-          We paused, we missed it, we came back. Now we are here again, with
-          new voices and the same soft heart, turning quiet feelings into
-          words.
+          We paused, we missed it, we came back. Now we are here again, with new voices and the same soft heart, turning quiet feelings into words.
         </p>
       </section>
 
-      {/* WHAT WE DO */}
       <section className="fade" style={sectionStyle}>
         <h2 style={headingStyle}>𝐖𝐇𝐀𝐓 𝐖𝐄 𝐃𝐎</h2>
         <p style={{ lineHeight: 1.9, fontSize: 15, color: "#c5d3e8" }}>
-          We are a team of Sri Lankan TikTok page admins. We post calm, sad,
-          soft-vibe Sinhala quote videos, made to touch the heart.
+          We are a team of Sri Lankan TikTok page admins. We post calm, sad, soft-vibe Sinhala quote videos, made to touch the heart.
         </p>
       </section>
 
-      {/* OUR TEAM */}
       <section className="fade" style={sectionStyle}>
         <h2 style={headingStyle}>𝐎𝐔𝐑 𝐓𝐄𝐀𝐌</h2>
         {profileMessage && <p>{profileMessage}</p>}
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))",
-            gap: 16,
-            marginTop: 18,
-          }}
-        >
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))", gap: 16, marginTop: 18 }}>
           {profiles.map((profile, index) => (
-            <article
-              key={`${profile.display_name}-${index}`}
-              style={{
-                padding: 18,
-                border: "1px solid rgba(125,157,210,0.25)",
-                borderRadius: 18,
-                background:
-                  "linear-gradient(145deg, rgba(29,47,75,0.98), rgba(35,45,76,0.98))",
-                textAlign: "center",
-                boxShadow: "0 7px 18px rgba(0,0,0,0.22)",
-              }}
-            >
-              {profile.logo_url && (
-                <img
-                  src={profile.logo_url}
-                  alt={`${profile.display_name} logo`}
-                  style={{
-                    width: 105,
-                    height: 105,
-                    objectFit: "contain",
-                    marginBottom: 10,
-                  }}
-                />
-              )}
-              <h3
-                style={{
-                  color: "#dce7f7",
-                  fontWeight: 900,
-                  margin: 0,
-                }}
-              >
-                {profile.display_name}
-              </h3>
-              <p
-                style={{
-                  marginTop: 8,
-                  fontWeight: 900,
-                  color: "#9fb6dc",
-                }}
-              >
-                {profile.role === "leader"
-                  ? "TEAM LEADER"
-                  : "TEAM MEMBER"}
-              </p>
-              {profile.public_note && (
-                <p style={{ marginTop: 10 }}>{profile.public_note}</p>
-              )}
+            <article key={`${profile.display_name}-${index}`} style={{ padding: 18, border: "1px solid rgba(125,157,210,0.25)", borderRadius: 18, background: "linear-gradient(145deg, rgba(29,47,75,0.98), rgba(35,45,76,0.98))", textAlign: "center", boxShadow: "0 7px 18px rgba(0,0,0,0.22)" }}>
+              {profile.logo_url && <img src={profile.logo_url} alt={`${profile.display_name} logo`} style={{ width: 105, height: 105, objectFit: "contain", marginBottom: 10 }} />}
+              <h3 style={{ color: "#dce7f7", fontWeight: 900, margin: 0 }}>{profile.display_name}</h3>
+              <p style={{ marginTop: 8, fontWeight: 900, color: "#9fb6dc" }}>{profile.role === "leader" ? "TEAM LEADER" : "TEAM MEMBER"}</p>
+              {profile.public_note && <p style={{ marginTop: 10 }}>{profile.public_note}</p>}
             </article>
           ))}
         </div>
       </section>
 
-      {/* TEAM RULES */}
       <section className="fade" style={sectionStyle}>
         <h2 style={headingStyle}>𝐓𝐄𝐀𝐌 𝐑𝐔𝐋𝐄𝐒</h2>
-        <button
-          style={buttonStyle}
-          onClick={() => setShowRules(!showRules)}
-        >
+        <button style={buttonStyle} onClick={() => setShowRules(!showRules)}>
           {showRules ? "HIDE RULES" : "VIEW RULES"}
         </button>
         {showRules && (
-          <div
-            style={{
-              marginTop: 20,
-              padding: 17,
-              borderRadius: 17,
-              background: "rgba(10,20,38,0.72)",
-              textAlign: "left",
-            }}
-          >
-            <h3 style={{ color: "#dce7f7", textAlign: "center" }}>
-              Team Unsolved 🤍! 🗣️!
-            </h3>
+          <div style={{ marginTop: 20, padding: 17, borderRadius: 17, background: "rgba(10,20,38,0.72)", textAlign: "left" }}>
+            <h3 style={{ color: "#dce7f7", textAlign: "center" }}>Team Unsolved 🤍! 🗣️!</h3>
             {rules.map((rule, index) => (
-              <p
-                key={index}
-                style={{
-                  padding: "10px 7px",
-                  color: "#d2def0",
-                  lineHeight: 1.8,
-                  fontWeight: 700,
-                  borderBottom: "1px solid rgba(100,110,180,0.2)",
-                }}
-              >
+              <p key={index} style={{ padding: "10px 7px", color: "#d2def0", lineHeight: 1.8, fontWeight: 700, borderBottom: "1px solid rgba(100,110,180,0.2)" }}>
                 {rule}
               </p>
             ))}
-            <h3
-              style={{
-                marginTop: 22,
-                textAlign: "center",
-                color: "#b9c9e4",
-              }}
-            >
-              WELCOME
-            </h3>
-            <h3 style={{ textAlign: "center", color: "#dce7f7" }}>
-              TEAM UNSOLVED 🤍!
-            </h3>
+            <h3 style={{ marginTop: 22, textAlign: "center", color: "#b9c9e4" }}>WELCOME</h3>
+            <h3 style={{ textAlign: "center", color: "#dce7f7" }}>TEAM UNSOLVED 🤍!</h3>
             <p style={{ textAlign: "center" }}>[___________]</p>
           </div>
         )}
       </section>
 
-      {/* REGISTRATION */}
       <section className="fade" style={sectionStyle}>
         <h2 style={headingStyle}>𝐉𝐎𝐈𝐍 𝐎𝐔𝐑 𝐓𝐄𝐀𝐌</h2>
-        <p style={{ lineHeight: 1.8, fontSize: 15 }}>
-          Become a part of TEAM UNSOLVED and create meaningful content
-          together.
-        </p>
-        <Link
-          to="/register"
-          style={{
-            display: "inline-block",
-            marginTop: 16,
-            padding: "13px 27px",
-            borderRadius: 30,
-            textDecoration: "none",
-            color: "#fff",
-            fontWeight: 900,
-            background:
-              "linear-gradient(110deg, #4f78d9, #8060cc, #a06bc9)",
-            boxShadow: "0 8px 22px rgba(77,81,170,0.25)",
-          }}
-        >
+        <p style={{ lineHeight: 1.8, fontSize: 15 }}>Become a part of TEAM UNSOLVED and create meaningful content together.</p>
+        <Link to="/register" style={{ display: "inline-block", marginTop: 16, padding: "13px 27px", borderRadius: 30, textDecoration: "none", color: "#fff", fontWeight: 900, background: "linear-gradient(110deg, #4f78d9, #8060cc, #a06bc9)", boxShadow: "0 8px 22px rgba(77,81,170,0.25)" }}>
           REGISTER NOW
         </Link>
       </section>
 
-      {/* OUR WORK */}
       <section className="fade" style={sectionStyle}>
         <h2 style={headingStyle}>𝐎𝐔𝐑 𝐖𝐎𝐑𝐊</h2>
-        <p style={{ lineHeight: 1.8, marginBottom: 14 }}>
-          A few of our recent posts.
-        </p>
+        <p style={{ lineHeight: 1.8, marginBottom: 14 }}>A few of our recent posts.</p>
         <div className="work-grid">
-          <img
-            src="https://qu.ax/x/XF8c8.jpg/"
-            alt="TEAM UNSOLVED post 1"
-            loading="lazy"
-          />
-          <img
-            src="https://qu.ax/x/duWch.jpg/"
-            alt="TEAM UNSOLVED post 2"
-            loading="lazy"
-          />
-          <img
-            src="https://qu.ax/x/YXuVD.jpg/"
-            alt="TEAM UNSOLVED post 3"
-            loading="lazy"
-          />
+          <img src="https://qu.ax/x/XF8c8.jpg/" alt="TEAM UNSOLVED post 1" loading="lazy" />
+          <img src="https://qu.ax/x/duWch.jpg/" alt="TEAM UNSOLVED post 2" loading="lazy" />
+          <img src="https://qu.ax/x/YXuVD.jpg/" alt="TEAM UNSOLVED post 3" loading="lazy" />
         </div>
       </section>
 
-      {/* WHAT YOU GET + INSHOT */}
       <section className="fade" style={sectionStyle}>
         <h2 style={headingStyle}>𝐖𝐇𝐀𝐓 𝐘𝐎𝐔 𝐆𝐄𝐓</h2>
         <div style={{ textAlign: "left", lineHeight: 2, fontSize: 15 }}>
@@ -681,60 +506,14 @@ export default function Home() {
           <p>🌙 A chance to grow with TEAM UNSOLVED.</p>
         </div>
         <div style={{ marginTop: 18 }}>
-          <button
-            style={{
-              ...buttonStyle,
-              padding: "9px 17px",
-              fontSize: 12,
-              margin: 0,
-            }}
-            onClick={() => setShowInshot(!showInshot)}
-          >
+          <button style={{ ...buttonStyle, padding: "9px 17px", fontSize: 12, margin: 0 }} onClick={() => setShowInshot(!showInshot)}>
             {showInshot ? "HIDE INSHOT MOD" : "GET INSHOT MOD"}
           </button>
           {showInshot && (
-            <div
-              style={{
-                marginTop: 15,
-                padding: 15,
-                borderRadius: 16,
-                background: "rgba(9,20,39,0.82)",
-              }}
-            >
-              <h3
-                style={{
-                  color: "#dce7f7",
-                  fontSize: 16,
-                  margin: 0,
-                }}
-              >
-                INSHOT MOD DOWNLOAD
-              </h3>
-              <p
-                style={{
-                  marginTop: 9,
-                  lineHeight: 1.8,
-                  fontSize: 14,
-                }}
-              >
-                Download TEAM UNSOLVED recommended InShot MOD.
-              </p>
-              <a
-                href="https://www.mediafire.com/file/y1b8g97s52wev4k/InShot_2.123.1487.zip/file"
-                target="_blank"
-                rel="noopener noreferrer"
-                style={{
-                  display: "inline-block",
-                  marginTop: 10,
-                  padding: "10px 18px",
-                  borderRadius: 25,
-                  background: "#435d91",
-                  color: "white",
-                  textDecoration: "none",
-                  fontWeight: 900,
-                  fontSize: 13,
-                }}
-              >
+            <div style={{ marginTop: 15, padding: 15, borderRadius: 16, background: "rgba(9,20,39,0.82)" }}>
+              <h3 style={{ color: "#dce7f7", fontSize: 16, margin: 0 }}>INSHOT MOD DOWNLOAD</h3>
+              <p style={{ marginTop: 9, lineHeight: 1.8, fontSize: 14 }}>Download TEAM UNSOLVED recommended InShot MOD.</p>
+              <a href="https://www.mediafire.com/file/y1b8g97s52wev4k/InShot_2.123.1487.zip/file" target="_blank" rel="noopener noreferrer" style={{ display: "inline-block", marginTop: 10, padding: "10px 18px", borderRadius: 25, background: "#435d91", color: "white", textDecoration: "none", fontWeight: 900, fontSize: 13 }}>
                 DOWNLOAD INSHOT MOD
               </a>
             </div>
@@ -742,126 +521,44 @@ export default function Home() {
         </div>
       </section>
 
-      {/* TEAM ACTIVITY */}
       <section className="fade" style={sectionStyle}>
         <h2 style={headingStyle}>𝐓𝐄𝐀𝐌 𝐀𝐂𝐓𝐈𝐕𝐈𝐓𝐘 & 𝐔𝐏𝐃𝐀𝐓𝐄𝐒</h2>
-        <p style={{ lineHeight: 1.8, fontSize: 14 }}>
-          Team activities, announcements and new updates will be shared here.
-        </p>
-        <p
-          style={{
-            marginTop: 10,
-            color: "#a9bee0",
-            fontWeight: 800,
-          }}
-        >
-          Stay connected with TEAM UNSOLVED!
-        </p>
+        <p style={{ lineHeight: 1.8, fontSize: 14 }}>Team activities, announcements and new updates will be shared here.</p>
+        <p style={{ marginTop: 10, color: "#a9bee0", fontWeight: 800 }}>Stay connected with TEAM UNSOLVED!</p>
       </section>
 
-      {/* FAQ */}
       <section className="fade" style={sectionStyle}>
         <h2 style={headingStyle}>𝐅𝐀𝐐</h2>
         <div style={{ textAlign: "left", lineHeight: 1.8 }}>
-          <h3 style={{ color: "#dce7f7", fontSize: 15 }}>
-            How can I join TEAM UNSOLVED?
-          </h3>
-          <p style={{ marginBottom: 15, fontSize: 14 }}>
-            Visit the Registration page and submit your application.
-          </p>
-          <h3 style={{ color: "#dce7f7", fontSize: 15 }}>
-            How can I become a team leader?
-          </h3>
-          <p style={{ marginBottom: 15, fontSize: 14 }}>
-            Select your preferred leadership role when completing the
-            registration form.
-          </p>
-          <h3 style={{ color: "#dce7f7", fontSize: 15 }}>
-            Where can I see team members?
-          </h3>
-          <p style={{ fontSize: 14 }}>
-            Approved and published team profiles appear in the Our Team
-            section.
-          </p>
+          <h3 style={{ color: "#dce7f7", fontSize: 15 }}>How can I join TEAM UNSOLVED?</h3>
+          <p style={{ marginBottom: 15, fontSize: 14 }}>Visit the Registration page and submit your application.</p>
+          <h3 style={{ color: "#dce7f7", fontSize: 15 }}>How can I become a team leader?</h3>
+          <p style={{ marginBottom: 15, fontSize: 14 }}>Select your preferred leadership role when completing the registration form.</p>
+          <h3 style={{ color: "#dce7f7", fontSize: 15 }}>Where can I see team members?</h3>
+          <p style={{ fontSize: 14 }}>Approved and published team profiles appear in the Our Team section.</p>
         </div>
       </section>
 
-      {/* CONTACT */}
-      <section
-        className="fade small-contact"
-        style={{
-          ...sectionStyle,
-          maxWidth: 650,
-          padding: "20px 18px",
-          margin: "22px auto",
-        }}
-      >
-        <h2
-          style={{
-            ...headingStyle,
-            fontSize: 20,
-            marginBottom: 12,
-          }}
-        >
-          𝐂𝐎𝐍𝐓𝐀𝐂𝐓 𝐔𝐒
-        </h2>
-        <p style={{ marginBottom: 8, fontSize: 14 }}>
-          Have a question? Get in touch with TEAM UNSOLVED.
-        </p>
+      <section className="fade small-contact" style={{ ...sectionStyle, maxWidth: 650, padding: "20px 18px", margin: "22px auto" }}>
+        <h2 style={{ ...headingStyle, fontSize: 20, marginBottom: 12 }}>𝐂𝐎𝐍𝐓𝐀𝐂𝐓 𝐔𝐒</h2>
+        <p style={{ marginBottom: 8, fontSize: 14 }}>Have a question? Get in touch with TEAM UNSOLVED.</p>
         <p style={{ margin: "8px 0", fontSize: 14 }}>
           <strong>Email:</strong>{" "}
-          <a
-            href="mailto:thikshanadenuwan724@gmail.com"
-            style={{ color: "#a9c2e6" }}
-          >
-            thikshanadenuwan724@gmail.com
-          </a>
+          <a href="mailto:thikshanadenuwan724@gmail.com" style={{ color: "#a9c2e6" }}>thikshanadenuwan724@gmail.com</a>
         </p>
-        <a
-          href="https://wa.me/94765896422"
-          target="_blank"
-          rel="noopener noreferrer"
-          style={{
-            display: "inline-block",
-            marginTop: 8,
-            padding: "10px 18px",
-            borderRadius: 25,
-            background: "#435d91",
-            color: "white",
-            textDecoration: "none",
-            fontWeight: 900,
-            fontSize: 12,
-          }}
-        >
+        <a href="https://wa.me/94765896422" target="_blank" rel="noopener noreferrer" style={{ display: "inline-block", marginTop: 8, padding: "10px 18px", borderRadius: 25, background: "#435d91", color: "white", textDecoration: "none", fontWeight: 900, fontSize: 12 }}>
           CONTACT ON WHATSAPP
         </a>
       </section>
 
-      {/* FOOTER */}
-      <footer
-        style={{
-          maxWidth: 850,
-          margin: "28px auto 0",
-          padding: "22px 15px",
-          textAlign: "center",
-          color: "#c5d3e8",
-          borderTop: "1px solid rgba(125,157,210,0.24)",
-          lineHeight: 2,
-        }}
-      >
-        <h3 style={{ fontSize: 17, fontWeight: 900, margin: 0 }}>
-          𝐓𝐄𝐀𝐌 𝐔𝐍𝐒𝐎𝐋𝐕𝐄𝐃 🤍
-        </h3>
+      <footer style={{ maxWidth: 850, margin: "28px auto 0", padding: "22px 15px", textAlign: "center", color: "#c5d3e8", borderTop: "1px solid rgba(125,157,210,0.24)", lineHeight: 2 }}>
+        <h3 style={{ fontSize: 17, fontWeight: 900, margin: 0 }}>𝐓𝐄𝐀𝐌 𝐔𝐍𝐒𝐎𝐋𝐕𝐄𝐃 🤍</h3>
         <p>© 2027 TEAM UNSOLVED</p>
         <p>© All Rights Reserved</p>
         <p style={{ fontWeight: 900 }}>𝕯𝖊𝖓𝖚 🩷!</p>
       </footer>
 
-      <button
-        className="music-button"
-        onClick={toggleVibe}
-        type="button"
-      >
+      <button className="music-button" onClick={toggleVibe} type="button">
         {playing ? "Pause the vibe" : "Feel the vibe"}
       </button>
     </main>
