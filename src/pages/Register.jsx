@@ -1,6 +1,14 @@
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { supabase } from "../lib/supabase";
+
+const TEAM_BIO = "𝗧𝗲𝗮𝗺 𝗨𝗻𝘀𝗼𝗹𝘃𝗲𝗱 🤍!";
+
+const WHATSAPP_GROUP =
+  "https://chat.whatsapp.com/CAawN7Rp84F4mOcDbNT7X1?s=cl&p=a&iam=2";
+
+const TIKTOK_GROUP =
+  "https://tiktok.me/group/ZSVPLNASS/";
 
 export default function Register() {
   const [form, setForm] = useState({
@@ -17,10 +25,26 @@ export default function Register() {
 
   const [pageName, setPageName] = useState("");
   const [adminName, setAdminName] = useState("");
+
   const [loading, setLoading] = useState(false);
-  const [success, setSuccess] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
   const [message, setMessage] = useState("");
-  const [copyMessage, setCopyMessage] = useState("");
+  const [copied, setCopied] = useState(false);
+
+  const successTimer = useRef(null);
+  const copyTimer = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (successTimer.current) {
+        window.clearTimeout(successTimer.current);
+      }
+
+      if (copyTimer.current) {
+        window.clearTimeout(copyTimer.current);
+      }
+    };
+  }, []);
 
   function update(e) {
     const { name, value } = e.target;
@@ -28,11 +52,10 @@ export default function Register() {
     setForm((previous) => ({
       ...previous,
       [name]: value,
-      ...(name === "applicant_type" && value === "member"
-        ? { preferred_role: "member" }
-        : {}),
-      ...(name === "applicant_type" && value === "leader"
-        ? { preferred_role: "" }
+      ...(name === "applicant_type"
+        ? {
+            preferred_role: value === "member" ? "member" : "",
+          }
         : {}),
     }));
   }
@@ -40,19 +63,32 @@ export default function Register() {
   async function submit(e) {
     e.preventDefault();
 
+    if (form.applicant_type === "leader" && !form.preferred_role) {
+      setMessage("Please select your leadership role.");
+      return;
+    }
+
     setLoading(true);
     setMessage("");
-    setSuccess(false);
+
+    const username = form.tiktok_username
+      .trim()
+      .replace(/^@+/, "");
+
+    const applicationData = {
+      ...form,
+      full_name: form.full_name.trim(),
+      nickname: form.full_name.trim(),
+      age: Number(form.age),
+      tiktok_username: username,
+      tiktok_page_name: form.tiktok_page_name.trim(),
+      tiktok_url: `https://www.tiktok.com/@${username}`,
+      status: "pending",
+    };
 
     const { error } = await supabase
       .from("applications")
-      .insert([
-        {
-          ...form,
-          age: Number(form.age),
-          status: "pending",
-        },
-      ]);
+      .insert([applicationData]);
 
     setLoading(false);
 
@@ -60,6 +96,13 @@ export default function Register() {
       setMessage("Registration failed: " + error.message);
       return;
     }
+
+    setSubmitted(true);
+    setMessage("Your application has been submitted successfully! 🤍");
+
+    successTimer.current = window.setTimeout(() => {
+      setMessage("");
+    }, 2800);
 
     setForm({
       full_name: "",
@@ -72,617 +115,586 @@ export default function Register() {
       applicant_type: "",
       preferred_role: "",
     });
-
-    setSuccess(true);
-
-    setTimeout(() => {
-      setSuccess(false);
-    }, 2800);
   }
 
   async function copyBio() {
     try {
-      await navigator.clipboard.writeText("𝗧𝗲𝗮𝗺 𝗨𝗻𝘀𝗼𝗹𝘃𝗲𝗱 🤍!");
-      setCopyMessage("Copied successfully!");
-    } catch {
-      setCopyMessage("Copy failed. Please copy manually.");
-    }
+      await navigator.clipboard.writeText(TEAM_BIO);
 
-    setTimeout(() => setCopyMessage(""), 2500);
+      setCopied(true);
+
+      copyTimer.current = window.setTimeout(() => {
+        setCopied(false);
+      }, 1800);
+    } catch {
+      setMessage("Unable to copy. Please copy the Team Bio manually.");
+    }
   }
 
   function whatsappLink(number) {
-    const text = `✨ TEAM UNSOLVED - LOGO & NAME REQUEST ✨
-
-📌 Page Name: ${pageName}
-👤 Admin Name: ${adminName}
-
-🤍 I would like to request a TEAM UNSOLVED logo and page name.
-
-Thank you! ❤️`;
+    const text =
+      `Hello TEAM UNSOLVED! 🤍\n\n` +
+      `I would like to request a Team Logo and Name. ✨\n\n` +
+      `Page Name: ${pageName.trim()}\n` +
+      `Admin Name: ${adminName.trim()}\n\n` +
+      `Please help me with the TEAM UNSOLVED logo and name. 💗`;
 
     return `https://wa.me/${number}?text=${encodeURIComponent(text)}`;
   }
 
-  const styles = {
-    page: {
-      minHeight: "100vh",
-      padding: "28px 16px 50px",
-      color: "#EAF5FF",
-      background:
-        "radial-gradient(circle at top, #233F68 0%, #101D35 48%, #080F1D 100%)",
-    },
-    container: {
-      maxWidth: "570px",
-      margin: "auto",
-    },
-    heading: {
-      textAlign: "center",
-      fontSize: "clamp(25px, 6vw, 34px)",
-      color: "#B9E5FF",
-      textShadow: "0 0 12px rgba(92,190,255,.8)",
-      marginBottom: "8px",
-    },
-    subtitle: {
-      textAlign: "center",
-      color: "#D0E5F7",
-      marginBottom: "28px",
-    },
-    card: {
-      background: "rgba(255,255,255,0.075)",
-      border: "1px solid rgba(153,211,255,.3)",
-      borderRadius: "18px",
-      padding: "20px",
-      boxShadow: "0 10px 35px rgba(0,0,0,.25)",
-      backdropFilter: "blur(15px)",
-      marginBottom: "22px",
-    },
-    label: {
-      display: "block",
-      color: "#D9F0FF",
-      fontWeight: "700",
-      marginBottom: "15px",
-      fontSize: "14px",
-    },
-    input: {
-      display: "block",
-      width: "100%",
-      boxSizing: "border-box",
-      marginTop: "7px",
-      padding: "13px",
-      borderRadius: "10px",
-      border: "1px solid rgba(135,203,255,.45)",
-      background: "rgba(5,17,35,.78)",
-      color: "#FFFFFF",
-      outline: "none",
-      fontSize: "15px",
-      colorScheme: "dark",
-    },
-    button: {
-      width: "100%",
-      padding: "15px",
-      borderRadius: "12px",
-      border: "1px solid rgba(180,225,255,.5)",
-      background: "linear-gradient(110deg,#1679B9,#45B7E9,#2365B1)",
-      color: "#FFFFFF",
-      fontWeight: "900",
-      fontSize: "16px",
-      letterSpacing: "1px",
-      cursor: "pointer",
-      boxShadow: "0 0 20px rgba(55,166,235,.35)",
-    },
-    sectionTitle: {
-      color: "#A8DFFF",
-      textAlign: "center",
-      fontSize: "21px",
-      marginTop: "0",
-      textShadow: "0 0 10px rgba(91,184,255,.6)",
-    },
+  const inputStyle = {
+    width: "100%",
+    boxSizing: "border-box",
+    display: "block",
+    marginTop: 7,
+    padding: "13px 14px",
+    borderRadius: 11,
+    border: "1px solid rgba(151,190,235,0.38)",
+    background: "rgba(9,20,40,0.78)",
+    color: "#f0f6ff",
+    fontSize: 14,
+    outline: "none",
+  };
+
+  const labelStyle = {
+    display: "block",
+    marginTop: 17,
+    color: "#dceaff",
+    fontSize: 14,
+    fontWeight: 800,
+  };
+
+  const cardStyle = {
+    width: "100%",
+    boxSizing: "border-box",
+    marginTop: 23,
+    padding: "21px 17px",
+    borderRadius: 17,
+    border: "1px solid rgba(133,174,225,0.27)",
+    background: "rgba(12,25,48,0.76)",
   };
 
   return (
-    <main style={styles.page}>
+    <main className="register-page">
       <style>{`
-        * {
+        .register-page {
+          width: 100%;
+          min-height: 100vh;
           box-sizing: border-box;
+          padding: 28px 14px 45px;
+          color: #e4edff;
+          background: transparent;
+          font-family: 'Trebuchet MS', 'Segoe UI', sans-serif;
         }
 
-        .shine-title {
+        .register-page .register-container {
+          width: 100%;
+          max-width: 570px;
+          margin: 0 auto;
+        }
+
+        .register-page .register-title {
+          text-align: center;
+          color: #e5f1ff;
+          font-size: clamp(23px, 6vw, 30px);
+          font-weight: 900;
+          letter-spacing: 1px;
+          text-shadow: 0 0 12px rgba(116,184,255,0.55);
+        }
+
+        .register-page .shine-text {
           background: linear-gradient(
             100deg,
-            #ffffff,
-            #8bd8ff,
-            #ffffff,
-            #b6eaff
+            #ffffff 0%,
+            #a9d8ff 35%,
+            #ffffff 50%,
+            #8dcaff 65%,
+            #ffffff 100%
           );
-          background-size: 250% auto;
-          color: transparent;
-          background-clip: text;
+          background-size: 200% auto;
+          color: #ffffff;
           -webkit-background-clip: text;
+          background-clip: text;
+          -webkit-text-fill-color: transparent;
           animation: textShine 4s linear infinite;
         }
 
         @keyframes textShine {
-          to { background-position: 250% center; }
-        }
-
-        .shine-card {
-          position: relative;
-          overflow: hidden;
-        }
-
-        .shine-card::before {
-          content: "";
-          position: absolute;
-          top: 0;
-          left: -120%;
-          width: 55%;
-          height: 100%;
-          background: linear-gradient(
-            110deg,
-            transparent,
-            rgba(255,255,255,.12),
-            rgba(255,255,255,.38),
-            transparent
-          );
-          transform: skewX(-22deg);
-          animation: cardShine 5s ease-in-out infinite;
-          pointer-events: none;
-        }
-
-        @keyframes cardShine {
-          0%, 60% { left: -120%; }
-          100% { left: 160%; }
-        }
-
-        .register-input:focus {
-          border-color: #65CFFF !important;
-          box-shadow: 0 0 12px rgba(75,190,255,.35);
-        }
-
-        .register-select option {
-          background: #10213A;
-          color: white;
-        }
-
-        .main-submit {
-          transition: transform .25s, box-shadow .25s;
-        }
-
-        .main-submit:hover {
-          transform: translateY(-3px);
-          box-shadow: 0 0 25px rgba(73,190,255,.65);
-        }
-
-        .success-message {
-          animation: successEnter .55s ease both,
-                     successBurn .8s ease 2s forwards;
-        }
-
-        @keyframes successEnter {
-          from {
-            opacity: 0;
-            transform: scale(.65) translateY(20px);
-            filter: blur(10px);
-          }
           to {
+            background-position: 200% center;
+          }
+        }
+
+        .register-page .register-subtitle {
+          text-align: center;
+          color: #b9cce8;
+          font-size: 14px;
+          line-height: 1.8;
+          margin: 10px auto 24px;
+        }
+
+        .register-page .register-card {
+          padding: 23px 19px;
+          border-radius: 19px;
+          border: 1px solid rgba(133,174,225,0.3);
+          background: rgba(12,25,48,0.78);
+        }
+
+        .register-page .section-heading {
+          margin: 0 0 14px;
+          color: #b8dcff;
+          font-size: 17px;
+          font-weight: 900;
+          letter-spacing: .5px;
+        }
+
+        .register-page input,
+        .register-page select {
+          color-scheme: dark;
+        }
+
+        .register-page input:focus,
+        .register-page select:focus {
+          border-color: #8dcaff !important;
+          box-shadow: 0 0 0 2px rgba(100,170,240,0.13);
+        }
+
+        .register-page .register-button {
+          width: 100%;
+          margin-top: 23px;
+          padding: 14px;
+          border: 0;
+          border-radius: 30px;
+          color: white;
+          font-size: 14px;
+          font-weight: 900;
+          letter-spacing: .7px;
+          background: linear-gradient(110deg, #315b91, #526eae);
+          cursor: pointer;
+        }
+
+        .register-page .register-button:disabled {
+          opacity: .6;
+          cursor: not-allowed;
+        }
+
+        .register-page .success-message {
+          margin-top: 18px;
+          padding: 16px 12px;
+          border: 1px solid rgba(116,220,175,.35);
+          border-radius: 13px;
+          background: rgba(20,100,75,.18);
+          color: #a9ffda;
+          text-align: center;
+          font-weight: 900;
+          animation: successFade 2.8s ease forwards;
+        }
+
+        @keyframes successFade {
+          0% {
+            opacity: 0;
+            transform: translateY(8px);
+          }
+          15% {
             opacity: 1;
-            transform: scale(1) translateY(0);
-            filter: blur(0);
+            transform: translateY(0);
           }
-        }
-
-        @keyframes successBurn {
-          to {
+          75% {
+            opacity: 1;
+          }
+          100% {
             opacity: 0;
-            transform: scale(1.35) rotate(-3deg);
-            filter: blur(14px);
+            transform: translateY(-8px);
           }
         }
 
-        .group-link {
+        .register-page .error-message {
+          color: #ffb5c5;
+          overflow-wrap: anywhere;
+          line-height: 1.7;
+        }
+
+        .register-page .group-link {
           display: block;
-          text-align: center;
-          text-decoration: none;
-          padding: 15px;
-          border-radius: 12px;
-          font-weight: 900;
           margin-top: 13px;
-          transition: .3s;
-        }
-
-        .whatsapp-link {
-          background: linear-gradient(110deg,#075E36,#20B96C);
-          color: white;
-          box-shadow: 0 0 16px rgba(37,211,102,.25);
-        }
-
-        .tiktok-link {
-          background: linear-gradient(110deg,#050505,#292929);
-          color: white;
-          border: 1px solid #777;
-          box-shadow: 0 0 15px rgba(255,255,255,.12);
-        }
-
-        .group-link:hover {
-          transform: translateY(-3px) scale(1.015);
-          filter: brightness(1.2);
-        }
-
-        .contact-choice {
-          display: block;
-          width: 100%;
-          padding: 15px;
-          margin-top: 12px;
+          padding: 14px;
           border-radius: 12px;
-          background: #050505;
-          border: 1px solid #555;
-          color: white;
           text-align: center;
           text-decoration: none;
+          font-size: 14px;
           font-weight: 900;
-          transition: .3s;
         }
 
-        .contact-choice:hover {
-          background: #075E36;
-          border-color: #25D366;
-          box-shadow: 0 0 18px rgba(37,211,102,.35);
-          transform: translateY(-2px);
+        .register-page .whatsapp-link {
+          color: white;
+          background: #168d59;
         }
 
-        .copy-button {
-          width: 100%;
+        .register-page .tiktok-link {
+          color: white;
+          background: #20232d;
+          border: 1px solid #64748b;
+        }
+
+        .register-page .bio-copy {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          flex-wrap: wrap;
+          gap: 12px;
           padding: 13px;
-          border-radius: 10px;
-          border: 1px solid #75CFFF;
-          color: #EAF8FF;
-          background: linear-gradient(100deg,#174D7C,#237BAA);
+          border-radius: 12px;
+          background: rgba(7,17,34,.72);
+          border: 1px solid rgba(133,174,225,.22);
+        }
+
+        .register-page .copy-button {
+          padding: 10px 17px;
+          border: 0;
+          border-radius: 25px;
+          color: white;
+          background: #416a9f;
           font-weight: 900;
           cursor: pointer;
         }
 
+        .register-page .request-link {
+          display: block;
+          margin-top: 12px;
+          padding: 13px;
+          border-radius: 11px;
+          text-align: center;
+          text-decoration: none;
+          color: #8b929e;
+          background: #202733;
+          border: 1px solid #46505f;
+          font-size: 13px;
+          font-weight: 900;
+          pointer-events: none;
+          opacity: .65;
+        }
+
+        .register-page .request-link.active {
+          color: white;
+          background: #168d59;
+          border-color: #36c987;
+          pointer-events: auto;
+          opacity: 1;
+        }
+
+        .register-page .small-note {
+          color: #a9bfdd;
+          font-size: 12px;
+          line-height: 1.7;
+        }
+
+        @media (max-width: 480px) {
+          .register-page {
+            padding-left: 11px;
+            padding-right: 11px;
+          }
+
+          .register-page .register-card {
+            padding: 19px 14px;
+          }
+        }
+
         @media (prefers-reduced-motion: reduce) {
-          *, *::before, *::after {
-            animation-duration: .01ms !important;
-            transition-duration: .01ms !important;
+          .register-page .shine-text {
+            animation: none;
+          }
+
+          .register-page .success-message {
+            animation: none;
           }
         }
       `}</style>
 
-      <div style={styles.container}>
-        <h1 className="shine-title" style={styles.heading}>
-          𝗧𝗲𝗮𝗺 𝗨𝗻𝘀𝗼𝗹𝘃𝗲𝗱 🤍!
+      <div className="register-container">
+        <h1 className="register-title shine-text">
+          TEAM UNSOLVED 🤍!
         </h1>
 
-        <p style={styles.subtitle}>
-          Join our team. Share your story. Be part of something special.
+        <p className="register-subtitle">
+          Apply to become a member of our team.
+          <br />
+          Every feeling has a story. ✨
         </p>
 
-        <section className="shine-card" style={styles.card}>
-          {success ? (
-            <div className="success-message" style={{
-              textAlign: "center",
-              padding: "25px 5px",
-            }}>
-              <div style={{ fontSize: "42px" }}>✨🤍🔥</div>
-              <h2 className="shine-title">
-                Registration Successful!
-              </h2>
-              <p style={{ color: "#BDE8FF" }}>
-                Your application has been submitted successfully!
-              </p>
-              <p style={{ color: "#FFFFFF" }}>
-                Please wait for admin approval.
-              </p>
-            </div>
-          ) : (
-            <>
-              <h2 style={styles.sectionTitle}>
-                Registration Form
-              </h2>
+        {!submitted && (
+          <section className="register-card">
+            <h2 className="section-heading">
+              𝐑𝐄𝐆𝐈𝐒𝐓𝐑𝐀𝐓𝐈𝐎𝐍
+            </h2>
 
-              <p style={{
-                textAlign: "center",
-                color: "#BFD8EE",
-                fontSize: "13px",
-                marginBottom: "23px",
-              }}>
-                Complete the details below to apply.
-              </p>
+            <form onSubmit={submit}>
+              <label style={labelStyle}>
+                Full Name
+                <input
+                  style={inputStyle}
+                  name="full_name"
+                  type="text"
+                  value={form.full_name}
+                  onChange={update}
+                  placeholder="Enter your full name"
+                  required
+                />
+              </label>
 
-              <form onSubmit={submit}>
-                <label style={styles.label}>
-                  Full Name
-                  <input
-                    className="register-input"
-                    style={styles.input}
-                    name="full_name"
-                    value={form.full_name}
-                    onChange={update}
-                    placeholder="Enter your full name"
-                    required
-                  />
-                </label>
-
-                <label style={styles.label}>
-                  Gender
-                  <select
-                    className="register-input register-select"
-                    style={styles.input}
-                    name="gender"
-                    value={form.gender}
-                    onChange={update}
-                    required
-                  >
-                    <option value="">Select Gender</option>
-                    <option value="male">Male</option>
-                    <option value="female">Female</option>
-                    <option value="other">Other</option>
-                  </select>
-                </label>
-
-                <label style={styles.label}>
-                  Age
-                  <input
-                    className="register-input"
-                    style={styles.input}
-                    name="age"
-                    type="number"
-                    min="5"
-                    max="120"
-                    value={form.age}
-                    onChange={update}
-                    placeholder="Enter your age"
-                    required
-                  />
-                </label>
-
-                <label style={styles.label}>
-                  Birthday
-                  <input
-                    className="register-input"
-                    style={styles.input}
-                    name="dob"
-                    type="date"
-                    value={form.dob}
-                    onChange={update}
-                    required
-                  />
-                </label>
-
-                <label style={styles.label}>
-                  TikTok Username
-                  <input
-                    className="register-input"
-                    style={styles.input}
-                    name="tiktok_username"
-                    value={form.tiktok_username}
-                    onChange={update}
-                    placeholder="@username"
-                    required
-                  />
-                </label>
-
-                <label style={styles.label}>
-                  TikTok Page Name
-                  <input
-                    className="register-input"
-                    style={styles.input}
-                    name="tiktok_page_name"
-                    value={form.tiktok_page_name}
-                    onChange={update}
-                    placeholder="Enter your TikTok page name"
-                    required
-                  />
-                </label>
-
-                <label style={styles.label}>
-                  What type of content do you create?
-                  <select
-                    className="register-input register-select"
-                    style={styles.input}
-                    name="content_type"
-                    value={form.content_type}
-                    onChange={update}
-                    required
-                  >
-                    <option value="">Select Content Type</option>
-                    <option value="love">Love</option>
-                    <option value="both">Both</option>
-                    <option value="calm_vibe">Calm Vibe</option>
-                  </select>
-                </label>
-
-                <label style={styles.label}>
-                  Choose Your Position
-                  <select
-                    className="register-input register-select"
-                    style={styles.input}
-                    name="applicant_type"
-                    value={form.applicant_type}
-                    onChange={update}
-                    required
-                  >
-                    <option value="">Select Position</option>
-                    <option value="member">Member</option>
-                    <option value="leader">Leader</option>
-                  </select>
-                </label>
-
-                {form.applicant_type === "leader" && (
-                  <label style={styles.label}>
-                    Select Leader Position
-                    <select
-                      className="register-input register-select"
-                      style={styles.input}
-                      name="preferred_role"
-                      value={form.preferred_role}
-                      onChange={update}
-                      required
-                    >
-                      <option value="">Select Leader Role</option>
-                      <option value="team_leader">Team Leader</option>
-                      <option value="ac_leader">AC Leader</option>
-                      <option value="co_leader">Co Leader</option>
-                    </select>
-                  </label>
-                )}
-
-                {message && (
-                  <p style={{
-                    color: "#FF9292",
-                    background: "rgba(255,50,50,.1)",
-                    padding: "12px",
-                    borderRadius: "9px",
-                    overflowWrap: "anywhere",
-                  }}>
-                    {message}
-                  </p>
-                )}
-
-                <button
-                  className="main-submit"
-                  type="submit"
-                  disabled={loading}
-                  style={{
-                    ...styles.button,
-                    opacity: loading ? .65 : 1,
-                    marginTop: "10px",
-                  }}
+              <label style={labelStyle}>
+                Gender
+                <select
+                  style={inputStyle}
+                  name="gender"
+                  value={form.gender}
+                  onChange={update}
+                  required
                 >
-                  {loading ? "SUBMITTING..." : "SUBMIT APPLICATION ✨"}
-                </button>
-              </form>
-            </>
-          )}
+                  <option value="">Select Gender</option>
+                  <option value="male">Male</option>
+                  <option value="female">Female</option>
+                  <option value="other">Other</option>
+                </select>
+              </label>
 
-          {success && (
-            <div style={{ marginTop: "10px" }}>
-              <a
-                className="group-link whatsapp-link"
-                href="https://chat.whatsapp.com/CAawN7Rp84F4mOcDbNT7X1?s=cl&p=a&iam=2"
-                target="_blank"
-                rel="noopener noreferrer"
+              <label style={labelStyle}>
+                Age
+                <input
+                  style={inputStyle}
+                  name="age"
+                  type="number"
+                  min="5"
+                  max="120"
+                  value={form.age}
+                  onChange={update}
+                  placeholder="Enter your age"
+                  required
+                />
+              </label>
+
+              <label style={labelStyle}>
+                Birthday
+                <input
+                  style={inputStyle}
+                  name="dob"
+                  type="date"
+                  value={form.dob}
+                  onChange={update}
+                  required
+                />
+              </label>
+
+              <label style={labelStyle}>
+                TikTok Username
+                <input
+                  style={inputStyle}
+                  name="tiktok_username"
+                  type="text"
+                  value={form.tiktok_username}
+                  onChange={update}
+                  placeholder="@username"
+                  required
+                />
+              </label>
+
+              <label style={labelStyle}>
+                TikTok Page Name
+                <input
+                  style={inputStyle}
+                  name="tiktok_page_name"
+                  type="text"
+                  value={form.tiktok_page_name}
+                  onChange={update}
+                  placeholder="Your TikTok page name"
+                  required
+                />
+              </label>
+
+              <label style={labelStyle}>
+                Content Type
+                <select
+                  style={inputStyle}
+                  name="content_type"
+                  value={form.content_type}
+                  onChange={update}
+                  required
+                >
+                  <option value="">Choose Content Type</option>
+                  <option value="love">Love</option>
+                  <option value="both">Both</option>
+                  <option value="calm_vibe">Calm Vibe</option>
+                </select>
+              </label>
+
+              <label style={labelStyle}>
+                Choose Your Position
+                <select
+                  style={inputStyle}
+                  name="applicant_type"
+                  value={form.applicant_type}
+                  onChange={update}
+                  required
+                >
+                  <option value="">Choose Member or Leader</option>
+                  <option value="member">Member</option>
+                  <option value="leader">Leader</option>
+                </select>
+              </label>
+
+              {form.applicant_type === "leader" && (
+                <label style={labelStyle}>
+                  Choose Leadership Role
+                  <select
+                    style={inputStyle}
+                    name="preferred_role"
+                    value={form.preferred_role}
+                    onChange={update}
+                    required
+                  >
+                    <option value="">Choose Your Role</option>
+                    <option value="team_leader">Team Leader</option>
+                    <option value="ac_leader">AC Leader</option>
+                    <option value="co_leader">Co Leader</option>
+                  </select>
+                </label>
+              )}
+
+              <button
+                className="register-button"
+                type="submit"
+                disabled={loading}
               >
-                <span className="shine-title">
-                  JOIN WHATSAPP GROUP 🤍
-                </span>
-              </a>
+                {loading ? "SUBMITTING..." : "SUBMIT APPLICATION"}
+              </button>
+            </form>
 
-              <a
-                className="group-link tiktok-link"
-                href="https://tiktok.me/group/ZSVPLNASS/"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                JOIN TIKTOK GROUP ✨
-              </a>
-            </div>
-          )}
-        </section>
+            {message && (
+              <p className="error-message">{message}</p>
+            )}
+          </section>
+        )}
 
-        {/* TEAM BIO */}
-        <section className="shine-card" style={styles.card}>
-          <h2 style={styles.sectionTitle}>TEAM BIO 🤍</h2>
+        {submitted && (
+          <section className="register-card">
+            {message && (
+              <div key="success" className="success-message">
+                {message}
+              </div>
+            )}
 
-          <p className="shine-title" style={{
-            textAlign: "center",
-            fontSize: "20px",
-            fontWeight: "900",
-            padding: "12px 0",
-          }}>
-            𝗧𝗲𝗮𝗺 𝗨𝗻𝘀𝗼𝗹𝘃𝗲𝗱 🤍!
-          </p>
+            <h2 className="section-heading" style={{ marginTop: 22 }}>
+              𝐖𝐄𝐋𝐂𝐎𝐌𝐄 𝐓𝐎 𝐓𝐄𝐀𝐌 𝐔𝐍𝐒𝐎𝐋𝐕𝐄𝐃 🤍!
+            </h2>
 
-          <button className="copy-button" onClick={copyBio}>
-            COPY TEAM BIO 📋
-          </button>
-
-          {copyMessage && (
-            <p style={{ textAlign: "center", color: "#8FE5FF" }}>
-              {copyMessage}
+            <p className="small-note">
+              Join our official groups and stay connected with the team.
             </p>
-          )}
-        </section>
 
-        {/* REQUEST LOGO AND NAME */}
-        <section className="shine-card" style={styles.card}>
-          <h2 style={styles.sectionTitle}>
-            REQUEST LOGO & NAME ✨
+            <a
+              className="group-link whatsapp-link shine-text"
+              href={WHATSAPP_GROUP}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              JOIN WHATSAPP GROUP 🤍
+            </a>
+
+            <a
+              className="group-link tiktok-link shine-text"
+              href={TIKTOK_GROUP}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              JOIN TIKTOK GROUP ✨
+            </a>
+          </section>
+        )}
+
+        {/* TEAM BIO - ALWAYS VISIBLE */}
+        <section style={cardStyle}>
+          <h2 className="section-heading">
+            𝐓𝐄𝐀𝐌 𝐁𝐈𝐎
           </h2>
 
-          <p style={{
-            textAlign: "center",
-            color: "#C8DFF2",
-            fontSize: "13px",
-          }}>
-            Enter your page and admin details to request your logo and name.
+          <div className="bio-copy">
+            <span className="shine-text" style={{ fontWeight: 900 }}>
+              {TEAM_BIO}
+            </span>
+
+            <button
+              type="button"
+              className="copy-button"
+              onClick={copyBio}
+            >
+              {copied ? "COPIED ✓" : "COPY"}
+            </button>
+          </div>
+        </section>
+
+        {/* REQUEST LOGO & NAME - ALWAYS VISIBLE */}
+        <section style={cardStyle}>
+          <h2 className="section-heading">
+            𝐑𝐄𝐐𝐔𝐄𝐒𝐓 𝐋𝐎𝐆𝐎 & 𝐍𝐀𝐌𝐄
+          </h2>
+
+          <p className="small-note">
+            Enter your Page Name and Admin Name to contact us through WhatsApp.
           </p>
 
-          <label style={styles.label}>
+          <label style={labelStyle}>
             Page Name
             <input
-              className="register-input"
-              style={styles.input}
+              style={inputStyle}
+              type="text"
               value={pageName}
               onChange={(e) => setPageName(e.target.value)}
-              placeholder="Enter page name"
+              placeholder="Enter your page name"
             />
           </label>
 
-          <label style={styles.label}>
+          <label style={labelStyle}>
             Admin Name
             <input
-              className="register-input"
-              style={styles.input}
+              style={inputStyle}
+              type="text"
               value={adminName}
               onChange={(e) => setAdminName(e.target.value)}
               placeholder="Enter admin name"
             />
           </label>
 
-          {pageName.trim() && adminName.trim() && (
-            <div style={{ animation: "successEnter .5s ease both" }}>
-              <p style={{
-                textAlign: "center",
-                color: "#8FE5FF",
-                fontWeight: "bold",
-              }}>
-                Choose a WhatsApp Contact
-              </p>
-
+          {pageName.trim() && adminName.trim() ? (
+            <>
               <a
-                className="contact-choice"
+                className="request-link active shine-text"
                 href={whatsappLink("94701344952")}
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <span style={{ color: "#25D366" }}>●</span>
-                {" "}WHATSAPP CONTACT 01
+                WHATSAPP CONTACT 01 🤍
               </a>
 
               <a
-                className="contact-choice"
+                className="request-link active shine-text"
                 href={whatsappLink("94763268455")}
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <span style={{ color: "#25D366" }}>●</span>
-                {" "}WHATSAPP CONTACT 02
+                WHATSAPP CONTACT 02 ✨
               </a>
-            </div>
+            </>
+          ) : (
+            <>
+              <div className="request-link">
+                WHATSAPP CONTACT 01
+              </div>
+
+              <div className="request-link">
+                WHATSAPP CONTACT 02
+              </div>
+            </>
           )}
         </section>
-
-        <p style={{
-          textAlign: "center",
-          color: "#8DAFCB",
-          fontSize: "12px",
-          marginTop: "28px",
-        }}>
-          © TEAM UNSOLVED 🤍
-        </p>
       </div>
     </main>
   );
