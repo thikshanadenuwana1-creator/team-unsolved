@@ -2,6 +2,17 @@
 import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
 
+const roleOptions = [
+  { value: "member", label: "TEAM MEMBER" },
+  { value: "team_leader", label: "TEAM LEADER" },
+  { value: "ac_leader", label: "AC LEADER" },
+  { value: "co_leader", label: "CO LEADER" },
+];
+
+function getRoleLabel(role) {
+  return roleOptions.find((item) => item.value === role)?.label || role || "Not assigned";
+}
+
 export default function Admin() {
   const [applications, setApplications] = useState([]);
   const [profiles, setProfiles] = useState([]);
@@ -10,6 +21,7 @@ export default function Admin() {
   const [updatingId, setUpdatingId] = useState(null);
   const [selectedFiles, setSelectedFiles] = useState({});
   const [notes, setNotes] = useState({});
+  const [roleChoices, setRoleChoices] = useState({});
 
   async function loadDashboard() {
     setLoading(true);
@@ -77,6 +89,18 @@ export default function Admin() {
     loadDashboard();
   }, []);
 
+  function getInitialRole(app) {
+    if (roleOptions.some((item) => item.value === app.final_role)) {
+      return app.final_role;
+    }
+
+    if (roleOptions.some((item) => item.value === app.preferred_role)) {
+      return app.preferred_role;
+    }
+
+    return "member";
+  }
+
   async function updateApplication(id, updates) {
     setUpdatingId(id);
     setMessage("");
@@ -107,13 +131,13 @@ export default function Admin() {
           "Application updated, but profile role update failed: " +
             profileError.message
         );
+        setUpdatingId(null);
+        await loadDashboard();
+        return;
       }
     }
 
-    if (
-      existingProfile &&
-      updates.status === "rejected"
-    ) {
+    if (existingProfile && updates.status === "rejected") {
       const { error: unpublishError } = await supabase
         .from("profiles")
         .update({ published: false })
@@ -124,23 +148,26 @@ export default function Admin() {
           "Application rejected, but profile could not be unpublished: " +
             unpublishError.message
         );
+        setUpdatingId(null);
+        await loadDashboard();
+        return;
       }
     }
 
     await loadDashboard();
-
-    if (!existingProfile || !updates.final_role) {
-      if (!message) {
-        setMessage("Application updated successfully!");
-      }
-    }
-
+    setMessage("Application updated successfully!");
     setUpdatingId(null);
   }
 
   async function saveProfile(app) {
     setUpdatingId(app.id);
     setMessage("");
+
+    if (!app.final_role) {
+      setMessage("Please assign a role before saving the profile.");
+      setUpdatingId(null);
+      return;
+    }
 
     const existingProfile = profiles.find(
       (profile) => profile.application_id === app.id
@@ -191,7 +218,10 @@ export default function Admin() {
     }
 
     const profileData = {
-      display_name: app.nickname || app.full_name,
+      display_name:
+        app.tiktok_page_name?.trim() ||
+        app.nickname ||
+        app.full_name,
       role: app.final_role,
       logo_url: logoUrl,
       public_note:
@@ -245,17 +275,38 @@ export default function Admin() {
     if (error) {
       setMessage("Publish update failed: " + error.message);
     } else {
+      await loadDashboard();
       setMessage(
         profile.published
           ? "Profile unpublished."
           : "Profile published successfully!"
       );
-
-      await loadDashboard();
     }
 
     setUpdatingId(null);
   }
+
+  const inputStyle = {
+    display: "block",
+    width: "100%",
+    boxSizing: "border-box",
+    padding: 12,
+    marginTop: 7,
+    borderRadius: 9,
+    border: "1px solid #d8c6e8",
+    background: "#fff",
+    color: "#30213c",
+  };
+
+  const buttonStyle = {
+    padding: "11px 16px",
+    border: "none",
+    borderRadius: 9,
+    cursor: "pointer",
+    background: "#75449a",
+    color: "#fff",
+    fontWeight: "bold",
+  };
 
   return (
     <main
@@ -268,7 +319,11 @@ export default function Admin() {
     >
       <h1>TEAM UNSOLVED Admin Dashboard</h1>
 
-      <button onClick={loadDashboard} disabled={loading}>
+      <button
+        onClick={loadDashboard}
+        disabled={loading}
+        style={buttonStyle}
+      >
         {loading ? "Loading..." : "Refresh Dashboard"}
       </button>
 
@@ -289,6 +344,9 @@ export default function Admin() {
           (item) => item.application_id === app.id
         );
 
+        const selectedRole =
+          roleChoices[app.id] || getInitialRole(app);
+
         return (
           <article
             key={app.id}
@@ -297,18 +355,23 @@ export default function Admin() {
               marginTop: 18,
               border: "1px solid #dec8ee",
               borderRadius: 14,
-              background: "rgba(255,255,255,0.95)",
+              background: "rgba(255,255,255,0.96)",
+              color: "#68417f",
             }}
           >
             <h3>{app.full_name}</h3>
 
-            <p>Nickname: {app.nickname}</p>
-            <p>TikTok Username: {app.tiktok_username}</p>
-            <p>Age: {app.age}</p>
-            <p>Date of Birth: {app.dob}</p>
+            <p><strong>Gender:</strong> {app.gender || "Not provided"}</p>
+            <p><strong>Age:</strong> {app.age}</p>
+            <p><strong>Birthday:</strong> {app.dob}</p>
+            <p><strong>TikTok Username:</strong> @{app.tiktok_username}</p>
+            <p><strong>TikTok Page Name:</strong> {app.tiktok_page_name || "Not provided"}</p>
+            <p><strong>Content Type:</strong> {app.content_type || "Not provided"}</p>
+            <p><strong>Applicant Type:</strong> {app.applicant_type || "Not provided"}</p>
+            <p><strong>Requested Role:</strong> {getRoleLabel(app.preferred_role)}</p>
 
             <p>
-              TikTok URL:{" "}
+              <strong>TikTok Profile:</strong>{" "}
               <a
                 href={app.tiktok_url}
                 target="_blank"
@@ -318,62 +381,73 @@ export default function Admin() {
               </a>
             </p>
 
-            <p>Preferred Role: {app.preferred_role || "No preference"}</p>
-            <p>Status: {app.status}</p>
-            <p>Final Role: {app.final_role || "Not assigned"}</p>
+            <p><strong>Status:</strong> {app.status}</p>
+            <p><strong>Final Role:</strong> {getRoleLabel(app.final_role)}</p>
 
             {app.status === "pending" && (
-              <div
-                style={{
-                  display: "flex",
-                  flexWrap: "wrap",
-                  gap: 8,
-                  marginTop: 12,
-                }}
-              >
-                <button
-                  disabled={updatingId === app.id}
-                  onClick={() =>
-                    updateApplication(app.id, {
-                      status: "accepted",
-                      final_role: "member",
-                    })
-                  }
-                >
-                  Accept as Member
-                </button>
+              <div style={{ marginTop: 15 }}>
+                <label>
+                  Select Final Role
+                  <select
+                    value={selectedRole}
+                    disabled={updatingId === app.id}
+                    onChange={(e) =>
+                      setRoleChoices((previous) => ({
+                        ...previous,
+                        [app.id]: e.target.value,
+                      }))
+                    }
+                    style={inputStyle}
+                  >
+                    {roleOptions.map((role) => (
+                      <option key={role.value} value={role.value}>
+                        {role.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
 
-                <button
-                  disabled={updatingId === app.id}
-                  onClick={() =>
-                    updateApplication(app.id, {
-                      status: "accepted",
-                      final_role: "leader",
-                    })
-                  }
+                <div
+                  style={{
+                    display: "flex",
+                    flexWrap: "wrap",
+                    gap: 8,
+                    marginTop: 12,
+                  }}
                 >
-                  Accept as Leader
-                </button>
+                  <button
+                    disabled={updatingId === app.id}
+                    style={{ ...buttonStyle, background: "#438b60" }}
+                    onClick={() =>
+                      updateApplication(app.id, {
+                        status: "accepted",
+                        final_role: selectedRole,
+                      })
+                    }
+                  >
+                    Accept Application
+                  </button>
 
-                <button
-                  disabled={updatingId === app.id}
-                  style={{ background: "#c65b75" }}
-                  onClick={() =>
-                    updateApplication(app.id, {
-                      status: "rejected",
-                      final_role: null,
-                    })
-                  }
-                >
-                  Reject
-                </button>
+                  <button
+                    disabled={updatingId === app.id}
+                    style={{ ...buttonStyle, background: "#c65b75" }}
+                    onClick={() =>
+                      updateApplication(app.id, {
+                        status: "rejected",
+                        final_role: null,
+                      })
+                    }
+                  >
+                    Reject
+                  </button>
+                </div>
               </div>
             )}
 
             {app.status === "accepted" && (
               <div style={{ marginTop: 15 }}>
                 <label>
-                  Change Role:{" "}
+                  Change Role
                   <select
                     value={app.final_role || "member"}
                     disabled={updatingId === app.id}
@@ -382,10 +456,13 @@ export default function Admin() {
                         final_role: e.target.value,
                       })
                     }
-                    style={{ padding: 10 }}
+                    style={inputStyle}
                   >
-                    <option value="member">Member</option>
-                    <option value="leader">Leader</option>
+                    {roleOptions.map((role) => (
+                      <option key={role.value} value={role.value}>
+                        {role.label}
+                      </option>
+                    ))}
                   </select>
                 </label>
 
@@ -418,7 +495,6 @@ export default function Admin() {
 
                 <label style={{ display: "block", marginTop: 12 }}>
                   Upload Member Logo
-
                   <input
                     type="file"
                     accept="image/*"
@@ -428,18 +504,12 @@ export default function Admin() {
                         [app.id]: e.target.files?.[0] || null,
                       }))
                     }
-                    style={{
-                      display: "block",
-                      width: "100%",
-                      padding: 10,
-                      marginTop: 6,
-                    }}
+                    style={inputStyle}
                   />
                 </label>
 
                 <label style={{ display: "block", marginTop: 12 }}>
                   Public Note (Optional)
-
                   <input
                     type="text"
                     value={
@@ -454,19 +524,14 @@ export default function Admin() {
                       }))
                     }
                     placeholder="Write a short member description"
-                    style={{
-                      display: "block",
-                      width: "100%",
-                      padding: 12,
-                      marginTop: 6,
-                    }}
+                    style={inputStyle}
                   />
                 </label>
 
                 <button
                   disabled={updatingId === app.id}
                   onClick={() => saveProfile(app)}
-                  style={{ marginTop: 15 }}
+                  style={{ ...buttonStyle, marginTop: 15 }}
                 >
                   {updatingId === app.id
                     ? "Saving..."
@@ -476,7 +541,7 @@ export default function Admin() {
                 {profile && (
                   <div style={{ marginTop: 12 }}>
                     <p>
-                      Website Status:{" "}
+                      <strong>Website Status:</strong>{" "}
                       {profile.published
                         ? "Published"
                         : "Not Published"}
@@ -486,9 +551,10 @@ export default function Admin() {
                       disabled={updatingId === app.id}
                       onClick={() => togglePublish(profile)}
                       style={{
+                        ...buttonStyle,
                         background: profile.published
                           ? "#c65b75"
-                          : "#7caa78",
+                          : "#438b60",
                       }}
                     >
                       {profile.published
