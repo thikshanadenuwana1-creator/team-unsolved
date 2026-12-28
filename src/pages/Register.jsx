@@ -368,28 +368,102 @@ export default function Register() {
           cursor: pointer;
         }
 
+        /* ANIMATED WHATSAPP REQUEST BUTTONS */
+
         .register-page .request-link {
-          display: block;
-          margin-top: 12px;
-          padding: 13px;
-          border-radius: 11px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 11px;
+          width: 100%;
+          box-sizing: border-box;
+          margin-top: 14px;
+          padding: 15px 12px;
+          border-radius: 14px;
           text-align: center;
           text-decoration: none;
-          color: #8b929e;
-          background: #202733;
-          border: 1px solid #46505f;
+          color: #aab5c3;
+          background: rgba(25,35,48,.85);
+          border: 1px solid rgba(130,150,170,.3);
           font-size: 13px;
           font-weight: 900;
+          letter-spacing: .4px;
           pointer-events: none;
-          opacity: .65;
+          opacity: .55;
+          transition: all .35s ease;
+        }
+
+        .register-page .request-link svg {
+          width: 25px;
+          height: 25px;
+          flex-shrink: 0;
         }
 
         .register-page .request-link.active {
-          color: white;
-          background: #168d59;
-          border-color: #36c987;
+          color: #ffffff;
+          background: linear-gradient(
+            110deg,
+            #087b49,
+            #12a66a,
+            #087b49
+          );
+          background-size: 200% 200%;
+          border: 1px solid #65ffc0;
+          box-shadow:
+            0 0 10px rgba(37,211,102,.45),
+            0 0 22px rgba(37,211,102,.2),
+            inset 0 0 12px rgba(255,255,255,.08);
           pointer-events: auto;
           opacity: 1;
+          animation:
+            whatsappGlow 2s ease-in-out infinite,
+            whatsappGradient 4s linear infinite;
+        }
+
+        .register-page .request-link.active svg {
+          animation: whatsappIconPulse 1.6s ease-in-out infinite;
+        }
+
+        .register-page .request-link.active:active {
+          transform: scale(.97);
+        }
+
+        .register-page .request-link.active:hover {
+          transform: translateY(-3px);
+          box-shadow:
+            0 0 16px rgba(37,211,102,.7),
+            0 0 30px rgba(37,211,102,.35);
+        }
+
+        @keyframes whatsappGlow {
+          0%, 100% {
+            box-shadow:
+              0 0 8px rgba(37,211,102,.35),
+              0 0 18px rgba(37,211,102,.12);
+          }
+          50% {
+            box-shadow:
+              0 0 16px rgba(37,211,102,.7),
+              0 0 32px rgba(37,211,102,.3);
+          }
+        }
+
+        @keyframes whatsappGradient {
+          0% {
+            background-position: 0% 50%;
+          }
+          100% {
+            background-position: 200% 50%;
+          }
+        }
+
+        @keyframes whatsappIconPulse {
+          0%, 100% {
+            transform: scale(1);
+          }
+          50% {
+            transform: scale(1.16);
+          }
         }
 
         .register-page .small-note {
@@ -410,11 +484,10 @@ export default function Register() {
         }
 
         @media (prefers-reduced-motion: reduce) {
-          .register-page .shine-text {
-            animation: none;
-          }
-
-          .register-page .success-message {
+          .register-page .shine-text,
+          .register-page .success-message,
+          .register-page .request-link.active,
+          .register-page .request-link.active svg {
             animation: none;
           }
         }
@@ -694,31 +767,37 @@ export default function Register() {
           {pageName.trim() && adminName.trim() ? (
             <>
               <a
-                className="request-link active shine-text"
+                className="request-link active"
+                href={whatsappLink("94706192968")}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">
+                  <path d="M16 2.7A13.2 13.2 0 0 0 4.7 22.7L3 29l6.5-1.7A13.2 13.2 0 1 0 16 2.7Zm0 23.9c-2 0-4-.5-5.7-1.6l-.4-.2-3.9 1 1-3.8-.3-.4A10.8 10.8 0 1 1 16 26.6Zm5.9-8.1c-.3-.2-1.8-.9-2.1-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7.1a8.8 8.8 0 0 1-2.6-1.6 9.7 9.7 0 0 1-1.8-2.2c-.2-.3 0-.5.1-.7l.5-.6.3-.5c.1-.2 0-.4 0-.6s-.7-1.7-1-2.3c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4s-1.2 1.2-1.2 2.8 1.2 3.2 1.4 3.4a13.3 13.3 0 0 0 5.1 4.5c.7.3 1.3.5 1.8.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.3-.7.3-1.3.2-1.4s-.2-.3-.5-.5Z" />
+                </svg>
+                <span>WHATSAPP CONTACT 01 🤍</span>
+              </a>
+
+              <a
+                className="request-link active"
                 href={whatsappLink("94701344952")}
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                WHATSAPP CONTACT 01 🤍
-              </a>
-
-              <a
-                className="request-link active shine-text"
-                href={whatsappLink("94763268455")}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                WHATSAPP CONTACT 02 ✨
+                <svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">
+                  <path d="M16 2.7A13.2 13.2 0 0 0 4.7 22.7L3 29l6.5-1.7A13.2 13.2 0 1 0 16 2.7Zm0 23.9c-2 0-4-.5-5.7-1.6l-.4-.2-3.9 1 1-3.8-.3-.4A10.8 10.8 0 1 1 16 26.6Zm5.9-8.1c-.3-.2-1.8-.9-2.1-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7.1a8.8 8.8 0 0 1-2.6-1.6 9.7 9.7 0 0 1-1.8-2.2c-.2-.3 0-.5.1-.7l.5-.6.3-.5c.1-.2 0-.4 0-.6s-.7-1.7-1-2.3c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4s-1.2 1.2-1.2 2.8 1.2 3.2 1.4 3.4a13.3 13.3 0 0 0 5.1 4.5c.7.3 1.3.5 1.8.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.3-.7.3-1.3.2-1.4s-.2-.3-.5-.5Z" />
+                </svg>
+                <span>WHATSAPP CONTACT 02 ✨</span>
               </a>
             </>
           ) : (
             <>
               <div className="request-link">
-                WHATSAPP CONTACT 01
+                <span>WHATSAPP CONTACT 01 🤍</span>
               </div>
 
               <div className="request-link">
-                WHATSAPP CONTACT 02
+                <span>WHATSAPP CONTACT 02 ✨</span>
               </div>
             </>
           )}
