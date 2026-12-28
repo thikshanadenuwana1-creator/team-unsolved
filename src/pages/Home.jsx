@@ -1,3 +1,4 @@
+
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "../lib/supabase";
@@ -246,23 +247,37 @@ export default function Home() {
 
         .home-page .brand-logo {
           display: block;
+          position: relative;
+          z-index: 5;
           width: min(245px, 68vw);
-          height: 245px;
-          object-fit: cover;
+          height: min(245px, 68vw);
+          aspect-ratio: 1 / 1;
+          object-fit: contain;
           border-radius: 50%;
-          clip-path: circle(49% at 50% 50%);
           margin: 0 auto 8px;
-          mix-blend-mode: multiply;
-          filter: drop-shadow(0 7px 12px rgba(57,63,120,.12));
+          mix-blend-mode: screen;
+          filter: drop-shadow(0 7px 12px rgba(57,120,220,0.35));
+          animation: teamLogoRotate 35s linear infinite;
+        }
+
+        @keyframes teamLogoRotate {
+          from {
+            transform: rotate(0deg);
+          }
+          to {
+            transform: rotate(360deg);
+          }
         }
 
         .home-page .brand-name {
           display: block;
+          position: relative;
+          z-index: 5;
           width: min(380px, 90vw);
           max-height: 125px;
           object-fit: contain;
           margin: 0 auto 10px;
-          mix-blend-mode: multiply;
+          mix-blend-mode: screen;
         }
 
         .home-page .heart-identity {
@@ -273,16 +288,19 @@ export default function Home() {
         .home-page .heart-identity .half {
           position: relative;
           width: min(340px, 80vw);
-          aspect-ratio: 2/1;
+          aspect-ratio: 1 / 1;
           margin: 0 auto;
         }
 
         .home-page .heart-identity .halfimg {
+          display: block;
           position: absolute;
           inset: 0;
-          background-size: 100% 200%;
-          background-position: top;
-          background-repeat: no-repeat;
+          width: 100%;
+          height: 100%;
+          object-fit: contain;
+          mix-blend-mode: screen;
+          z-index: 1;
         }
 
         .home-page .heart-identity .orbit {
@@ -292,6 +310,7 @@ export default function Home() {
           width: 110%;
           height: 110%;
           overflow: visible;
+          z-index: 2;
         }
 
         .home-page .heart-identity .snake {
@@ -364,19 +383,19 @@ export default function Home() {
         }
 
         .home-page .work-grid {
-          display: grid;
-          grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-          gap: 16px;
+          display: flex;
+          flex-direction: column;
+          gap: 18px;
           margin-top: 20px;
-          align-items: start;
+          align-items: center;
         }
 
         .home-page .work-grid img {
           display: block;
           width: 100%;
+          max-width: 420px;
           height: auto;
-          aspect-ratio: 900/1124;
-          object-fit: cover;
+          object-fit: contain;
           border-radius: 16px;
           box-shadow: 0 7px 20px rgba(70,80,130,.14);
         }
@@ -413,6 +432,10 @@ export default function Home() {
             animation: none;
             opacity: .6;
           }
+
+          .home-page .brand-logo {
+            animation: none;
+          }
         }
       `}</style>
 
@@ -420,13 +443,13 @@ export default function Home() {
       <section className="brand-hero">
         <img
           className="brand-logo"
-          src="https://qu.ax/EFjAc.jpg"
+          src="https://qu.ax/F71TM"
           alt="TEAM UNSOLVED circular logo"
         />
 
         <img
           className="brand-name"
-          src="https://qu.ax/N5UEv.jpg"
+          src="https://qu.ax/hXbv4"
           alt="TEAM UNSOLVED name"
         />
 
@@ -448,11 +471,10 @@ export default function Home() {
         aria-label="Every feeling has a story"
       >
         <div className="half">
-          <div
+          <img
             className="halfimg"
-            style={{
-              backgroundImage: "url('/team-unsolved/mandala.png')",
-            }}
+            src="https://qu.ax/AWRuz"
+            alt="TEAM UNSOLVED Mandala"
           />
 
           <svg
@@ -494,7 +516,6 @@ export default function Home() {
       {/* OUR STORY */}
       <section className="fade" style={sectionStyle}>
         <h2 style={headingStyle}>𝐎𝐔𝐑 𝐒𝐓𝐎𝐑𝐘</h2>
-
         <p style={{ lineHeight: 1.9, fontSize: 15, color: "#c5d3e8" }}>
           We paused, we missed it, we came back. Now we are here again, with
           new voices and the same soft heart, turning quiet feelings into
@@ -505,7 +526,6 @@ export default function Home() {
       {/* WHAT WE DO */}
       <section className="fade" style={sectionStyle}>
         <h2 style={headingStyle}>𝐖𝐇𝐀𝐓 𝐖𝐄 𝐃𝐎</h2>
-
         <p style={{ lineHeight: 1.9, fontSize: 15, color: "#c5d3e8" }}>
           We are a team of Sri Lankan TikTok page admins. We post calm, sad,
           soft-vibe Sinhala quote videos, made to touch the heart.
@@ -679,20 +699,20 @@ export default function Home() {
 
         <div className="work-grid">
           <img
-            src="/team-unsolved/our-work-1.jpg"
-            alt="TEAM UNSOLVED post"
+            src="https://qu.ax/XF8c8"
+            alt="TEAM UNSOLVED post 1"
             loading="lazy"
           />
 
           <img
-            src="/team-unsolved/our-work-2.jpg"
-            alt="TEAM UNSOLVED post"
+            src="https://qu.ax/duWch"
+            alt="TEAM UNSOLVED post 2"
             loading="lazy"
           />
 
           <img
-            src="/team-unsolved/our-work-3.jpg"
-            alt="TEAM UNSOLVED post"
+            src="https://qu.ax/YXuVD"
+            alt="TEAM UNSOLVED post 3"
             loading="lazy"
           />
         </div>
@@ -899,7 +919,6 @@ export default function Home() {
 
         <p>© 2027 TEAM UNSOLVED</p>
         <p>© All Rights Reserved</p>
-
         <p style={{ fontWeight: 900 }}>𝕯𝖊𝖓𝖚 🩷!</p>
       </footer>
 
