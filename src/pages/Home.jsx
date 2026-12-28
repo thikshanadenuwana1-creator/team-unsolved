@@ -1,4 +1,3 @@
-
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "../lib/supabase";
@@ -249,7 +248,6 @@ export default function Home() {
           box-shadow: none;
         }
 
-        /* TEAM LOGO */
         .home-page .brand-logo {
           display: block;
           position: relative;
@@ -273,26 +271,18 @@ export default function Home() {
           }
         }
 
-        /* TOP TEAM NAME */
-        .home-page .brand-title {
-          display: inline-block;
-          margin: 0 auto 10px;
-          padding: 13px 24px;
-          color: #f0f5ff;
-          background: linear-gradient(
-            135deg,
-            #172b49,
-            #263e62
-          );
-          border: 1px solid rgba(150, 190, 230, 0.3);
-          border-radius: 12px;
-          box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
-          font-size: clamp(18px, 5vw, 25px);
-          font-weight: 900;
-          letter-spacing: 0.5px;
+        .home-page .brand-name {
+          display: block;
+          position: relative;
+          z-index: 5;
+          width: min(440px, 90vw);
+          height: auto;
+          max-height: 160px;
+          object-fit: contain;
+          margin: 12px auto 8px;
+          background: transparent;
         }
 
-        /* MANDALA */
         .home-page .heart-identity {
           padding: 20px 10px 30px;
           text-align: center;
@@ -377,7 +367,6 @@ export default function Home() {
           }
         }
 
-        /* EVERY FEELING HAS A STORY */
         .home-page .heart-identity .verse {
           display: block;
           width: fit-content;
@@ -397,7 +386,6 @@ export default function Home() {
           box-shadow: none;
         }
 
-        /* CALM SOFT HEARTFELT */
         .home-page .heart-identity .words {
           display: block;
           width: fit-content;
@@ -418,7 +406,6 @@ export default function Home() {
           text-shadow: 0 0 10px rgba(142, 203, 240, 0.7);
         }
 
-        /* OUR WORK PHOTOS */
         .home-page .work-grid {
           display: flex;
           flex-direction: column;
@@ -488,28 +475,13 @@ export default function Home() {
         }
       `}</style>
 
-      {/* TEAM LOGO AND TEAM NAME */}
+      {/* TEAM LOGO */}
       <section className="brand-hero">
         <img
           className="brand-logo"
           src={teamLogo}
           alt="TEAM UNSOLVED logo"
         />
-
-        <div className="brand-title">
-          𝗧𝗲𝗮𝗺 𝗨𝗻𝘀𝗼𝗹𝘃𝗲𝗱 🤍!
-        </div>
-
-        <p
-          style={{
-            color: "#c8d7ec",
-            fontSize: 15,
-            fontWeight: 800,
-            margin: "8px 0",
-          }}
-        >
-          Established 2027
-        </p>
       </section>
 
       {/* MANDALA ANIMATION */}
@@ -555,6 +527,24 @@ export default function Home() {
             />
           </svg>
         </div>
+
+        {/* TEAM NAME IMAGE - RESTORED */}
+        <img
+          className="brand-name"
+          src={teamName}
+          alt="TEAM UNSOLVED name"
+        />
+
+        <p
+          style={{
+            color: "#c8d7ec",
+            fontSize: 15,
+            fontWeight: 800,
+            margin: "8px 0",
+          }}
+        >
+          Established 2027
+        </p>
 
         <p className="verse">Every feeling has a story.</p>
         <p className="words">calm · soft · heartfelt</p>
